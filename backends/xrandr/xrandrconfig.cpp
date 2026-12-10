@@ -34,6 +34,9 @@ XRandRConfig::XRandRConfig()
     m_screen = new XRandRScreen(this);
 
     XCB::ScopedPointer<xcb_randr_get_screen_resources_reply_t> resources(XRandR::screenResources());
+    if (!resources) {
+        return;
+    }
 
     xcb_randr_crtc_t *crtcs = xcb_randr_get_screen_resources_crtcs(resources.data());
     const int crtcsCount = xcb_randr_get_screen_resources_crtcs_length(resources.data());
@@ -228,6 +231,9 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
     qCDebug(KSCREEN_XRANDR) << "Needed CRTCs: " << neededCrtcs;
 
     XCB::ScopedPointer<xcb_randr_get_screen_resources_reply_t> screenResources(XRandR::screenResources());
+    if (!screenResources) {
+        return;
+    }
 
     if (neededCrtcs > screenResources->num_crtcs) {
         qCDebug(KSCREEN_XRANDR) << "We need more CRTCs than we have available - requested: " << neededCrtcs << ", available: " << screenResources->num_crtcs;

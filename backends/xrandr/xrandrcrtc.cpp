@@ -87,6 +87,9 @@ bool XRandRCrtc::isFree() const
 void XRandRCrtc::update()
 {
     XCB::CRTCInfo crtcInfo(m_crtc, XCB_TIME_CURRENT_TIME);
+    if (!crtcInfo) {
+        return;
+    }
     m_mode = crtcInfo->mode;
 
     m_geometry = QRect(crtcInfo->x, crtcInfo->y, crtcInfo->width, crtcInfo->height);

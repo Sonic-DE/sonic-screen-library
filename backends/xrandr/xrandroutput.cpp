@@ -201,11 +201,14 @@ XRandROutput::Priority XRandROutput::outputPriorityFromProperty() const
         return 0;
     }
 
-    xcb_atom_t screen_index_atom = XCB::InternAtom(/* only_if_exists */ false, strlen(KDE_SCREEN_INDEX), KDE_SCREEN_INDEX)->atom;
+    XCB::InternAtom screen_index_atom(/* only_if_exists */ false, strlen(KDE_SCREEN_INDEX), KDE_SCREEN_INDEX);
+    if (!screen_index_atom) {
+        return 0;
+    }
 
     auto cookie = xcb_randr_get_output_property(XCB::connection(),
                                                 m_id,
-                                                screen_index_atom,
+                                                screen_index_atom->atom,
                                                 XCB_ATOM_INTEGER,
                                                 /*offset*/ 0,
                                                 /*length*/ 1,
@@ -233,11 +236,14 @@ void XRandROutput::setOutputPriorityToProperty(Priority priority)
 
     const std::array<Priority, 1> data = {priority};
 
-    xcb_atom_t screen_index_atom = XCB::InternAtom(/* only_if_exists */ false, strlen(KDE_SCREEN_INDEX), KDE_SCREEN_INDEX)->atom;
+    XCB::InternAtom screen_index_atom(/* only_if_exists */ false, strlen(KDE_SCREEN_INDEX), KDE_SCREEN_INDEX);
+    if (!screen_index_atom) {
+        return;
+    }
 
     xcb_randr_change_output_property(XCB::connection(), //
                                      m_id,
-                                     screen_index_atom,
+                                     screen_index_atom->atom,
                                      XCB_ATOM_INTEGER,
                                      PRIORITY_FORMAT,
                                      XCB_PROP_MODE_REPLACE,
@@ -391,7 +397,9 @@ xcb_render_transform_t XRandROutput::currentTransform() const
     auto cookie = xcb_randr_get_crtc_transform(XCB::connection(), m_crtc->crtc());
     xcb_generic_error_t *error = nullptr;
     auto *reply = xcb_randr_get_crtc_transform_reply(XCB::connection(), cookie, &error);
-    if (error) {
+    if (error || !reply) {
+        free(error);
+        free(reply);
         return zeroTransform();
     }
 

@@ -226,17 +226,23 @@ quint8 *XRandR::getXProperty(xcb_randr_output_t output, xcb_atom_t atom, size_t 
 QByteArray XRandR::outputEdid(xcb_randr_output_t outputId)
 {
     size_t len = 0;
-    quint8 *result;
+    quint8 *result = nullptr;
 
-    auto edid_atom = XCB::InternAtom(false, 4, "EDID")->atom;
-    result = XRandR::getXProperty(outputId, edid_atom, len);
-    if (result == nullptr) {
-        auto edid_atom = XCB::InternAtom(false, 9, "EDID_DATA")->atom;
-        result = XRandR::getXProperty(outputId, edid_atom, len);
+    XCB::InternAtom edidAtom(false, 4, "EDID");
+    if (edidAtom) {
+        result = XRandR::getXProperty(outputId, edidAtom->atom, len);
     }
     if (result == nullptr) {
-        auto edid_atom = XCB::InternAtom(false, 25, "XFree86_DDC_EDID1_RAWDATA")->atom;
-        result = XRandR::getXProperty(outputId, edid_atom, len);
+        XCB::InternAtom edidDataAtom(false, 9, "EDID_DATA");
+        if (edidDataAtom) {
+            result = XRandR::getXProperty(outputId, edidDataAtom->atom, len);
+        }
+    }
+    if (result == nullptr) {
+        XCB::InternAtom ddcAtom(false, 25, "XFree86_DDC_EDID1_RAWDATA");
+        if (ddcAtom) {
+            result = XRandR::getXProperty(outputId, ddcAtom->atom, len);
+        }
     }
 
     QByteArray edid;
@@ -251,15 +257,14 @@ QByteArray XRandR::outputEdid(xcb_randr_output_t outputId)
 
 bool XRandR::hasProperty(xcb_randr_output_t output, const QByteArray &name)
 {
-    xcb_generic_error_t *error = nullptr;
-    auto atom = XCB::InternAtom(false, name.length(), name.constData())->atom;
+    XCB::InternAtom atom(false, name.length(), name.constData());
+    if (!atom) {
+        return false;
+    }
 
-    auto cookie = xcb_randr_get_output_property(XCB::connection(), output, atom, XCB_ATOM_ANY, 0, 1, false, false);
-    auto prop_reply = xcb_randr_get_output_property_reply(XCB::connection(), cookie, &error);
-
-    const bool ret = prop_reply->num_items == 1;
-    free(prop_reply);
-    return ret;
+    auto cookie = xcb_randr_get_output_property(XCB::connection(), output, atom->atom, XCB_ATOM_ANY, 0, 1, false, false);
+    XCB::ScopedPointer<xcb_randr_get_output_property_reply_t> prop_reply(xcb_randr_get_output_property_reply(XCB::connection(), cookie, nullptr));
+    return prop_reply && prop_reply->num_items == 1;
 }
 
 xcb_randr_get_screen_resources_reply_t *XRandR::screenResources()

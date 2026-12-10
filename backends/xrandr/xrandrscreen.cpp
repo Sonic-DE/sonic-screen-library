@@ -19,8 +19,10 @@ XRandRScreen::XRandRScreen(XRandRConfig *config)
     : QObject(config)
 {
     XCB::ScreenSize size(XRandR::rootWindow());
-    m_maxSize = QSize(size->max_width, size->max_height);
-    m_minSize = QSize(size->min_width, size->min_height);
+    if (size) {
+        m_maxSize = QSize(size->max_width, size->max_height);
+        m_minSize = QSize(size->min_width, size->min_height);
+    }
     update();
 }
 
@@ -55,7 +57,9 @@ KScreen::ScreenPtr XRandRScreen::toKScreenScreen() const
     kscreenScreen->setCurrentSize(m_currentSize);
 
     XCB::ScopedPointer<xcb_randr_get_screen_resources_reply_t> screenResources(XRandR::screenResources());
-    kscreenScreen->setMaxActiveOutputsCount(screenResources->num_crtcs);
+    if (screenResources) {
+        kscreenScreen->setMaxActiveOutputsCount(screenResources->num_crtcs);
+    }
 
     return kscreenScreen;
 }

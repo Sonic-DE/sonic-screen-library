@@ -2,6 +2,10 @@
 
 The building block SonicDE uses to detect your monitors and manage their resolution, layout and scaling.
 
+## Unreleased
+
+- The monitor service no longer crashes when the display server stops, for example when you log out while monitors are changing.
+
 ## 6.8.2 (2026-11-10)
 
 - Behind the scenes: the monitor setup log is now kept to at most 2 MiB.
