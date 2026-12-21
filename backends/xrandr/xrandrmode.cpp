@@ -29,7 +29,9 @@ XRandRMode::XRandRMode(const xcb_randr_mode_info_t &modeInfo, XRandROutput *outp
         vTotal /= 2;
     }
 
-    m_refreshRate = (float)modeInfo.dot_clock / ((float)modeInfo.htotal * vTotal);
+    // Virtual displays may have modes without timings; 0 means unknown, as in xrandr.
+    const double pixelsPerFrame = modeInfo.htotal * vTotal;
+    m_refreshRate = pixelsPerFrame > 0 ? modeInfo.dot_clock / pixelsPerFrame : 0;
 }
 
 XRandRMode::~XRandRMode()
