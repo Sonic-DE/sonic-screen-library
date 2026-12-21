@@ -41,6 +41,7 @@ public:
     void applyKScreenConfig(const KScreen::ConfigPtr &config);
 
 private:
+    bool transformsSupported() const;
     QSize screenSize(const KScreen::ConfigPtr &config) const;
     bool setScreenSize(const QSize &size) const;
 
@@ -62,4 +63,5 @@ private:
     XRandROutput::Map m_outputs;
     XRandRCrtc::Map m_crtcs;
     XRandRScreen *m_screen;
+    qreal m_globalScale = 1.0;
 };

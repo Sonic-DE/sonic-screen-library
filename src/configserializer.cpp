@@ -61,6 +61,7 @@ QJsonObject ConfigSerializer::serializeConfig(const ConfigPtr &config)
 
     obj[QLatin1String("tabletModeAvailable")] = config->tabletModeAvailable();
     obj[QLatin1String("tabletModeEngaged")] = config->tabletModeEngaged();
+    obj[QLatin1String("globalScale")] = config->globalScale();
 
     return obj;
 }
@@ -221,6 +222,9 @@ ConfigPtr ConfigSerializer::deserializeConfig(const QVariantMap &map)
     }
     if (map.contains(QLatin1String("tabletModeEngaged"))) {
         config->setTabletModeEngaged(map[QStringLiteral("tabletModeEngaged")].toBool());
+    }
+    if (map.contains(QLatin1String("globalScale"))) {
+        config->setGlobalScale(map[QStringLiteral("globalScale")].toDouble());
     }
 
     if (map.contains(QLatin1String("outputs"))) {

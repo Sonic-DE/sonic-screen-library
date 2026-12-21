@@ -22,6 +22,7 @@
 #include <QScopedPointer>
 #include <QtGui/private/qtx11extras_p.h>
 
+#include <algorithm>
 #include <optional>
 #include <utility>
 
@@ -103,8 +104,12 @@ KScreen::ConfigPtr XRandRConfig::toKScreenConfig() const
 {
     KScreen::ConfigPtr config(new KScreen::Config);
 
-    const Config::Features features = Config::Feature::Writable | Config::Feature::PrimaryDisplay | Config::Feature::OutputReplication;
+    Config::Features features = Config::Feature::Writable | Config::Feature::PrimaryDisplay | Config::Feature::OutputReplication;
+    if (transformsSupported()) {
+        features |= Config::Feature::GlobalDownscaling;
+    }
     config->setSupportedFeatures(features);
+    config->setGlobalScale(m_globalScale);
 
     KScreen::OutputList kscreenOutputs;
 
@@ -117,6 +122,16 @@ KScreen::ConfigPtr XRandRConfig::toKScreenConfig() const
     config->setScreen(m_screen->toKScreenScreen());
 
     return config;
+}
+
+// Some video drivers, such as qxl, can't scale an output.
+bool XRandRConfig::transformsSupported() const
+{
+    return !m_crtcs.isEmpty() && std::all_of(m_crtcs.keyBegin(), m_crtcs.keyEnd(), [](xcb_randr_crtc_t crtc) {
+        const auto cookie = xcb_randr_get_crtc_transform(XCB::connection(), crtc);
+        XCB::ScopedPointer<xcb_randr_get_crtc_transform_reply_t> reply(xcb_randr_get_crtc_transform_reply(XCB::connection(), cookie, nullptr));
+        return reply && reply->has_transforms;
+    });
 }
 
 void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
@@ -192,7 +207,9 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
             }
         }
 
-        if (kscreenOutput->explicitLogicalSize() != currentOutput->logicalSize()) {
+        // The X server stores the transform in fixed point, so scaled sizes never match exactly.
+        const QSizeF sizeChange = kscreenOutput->explicitLogicalSize() - currentOutput->logicalSize();
+        if (qAbs(sizeChange.width()) >= 0.5 || qAbs(sizeChange.height()) >= 0.5) {
             if (!toChange.contains(outputId)) {
                 toChange.insert(outputId, kscreenOutput);
             }
@@ -272,6 +289,8 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
     if (!toEnable.isEmpty()) {
         qCDebug(KSCREEN_XRANDR) << "\t\t" << toEnable.keys();
     }
+
+    m_globalScale = config->globalScale();
 
     // Grab the server so that no-one else can do changes to XRandR and to block
     // change notifications until we are done

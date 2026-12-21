@@ -71,6 +71,7 @@ public:
     Features supportedFeatures;
     bool tabletModeAvailable;
     bool tabletModeEngaged;
+    qreal globalScale = 1.0;
 
 private:
     Config *q;
@@ -195,6 +196,7 @@ ConfigPtr Config::clone() const
     newConfig->setSupportedFeatures(supportedFeatures());
     newConfig->setTabletModeAvailable(tabletModeAvailable());
     newConfig->setTabletModeEngaged(tabletModeEngaged());
+    newConfig->d->globalScale = d->globalScale;
     for (const OutputPtr &ourOutput : std::as_const(d->outputs)) {
         newConfig->addOutput(ourOutput->clone());
     }
@@ -411,6 +413,7 @@ void Config::apply(const ConfigPtr &other)
 
     setTabletModeAvailable(other->tabletModeAvailable());
     setTabletModeEngaged(other->tabletModeEngaged());
+    d->globalScale = other->d->globalScale;
 
     // Remove removed outputs
     for (auto it = d->outputs.begin(); it != d->outputs.end();) {
@@ -438,6 +441,19 @@ void Config::apply(const ConfigPtr &other)
     Q_EMIT prioritiesChanged();
 }
 
+qreal Config::globalScale() const
+{
+    return d->globalScale;
+}
+
+void Config::setGlobalScale(qreal scale)
+{
+    d->globalScale = scale;
+    for (const OutputPtr &output : std::as_const(d->outputs)) {
+        output->setExplicitLogicalSize(logicalSizeForOutput(*output));
+    }
+}
+
 QRect Config::outputGeometryForOutput(const KScreen::Output &output) const
 {
     QSize size = logicalSizeForOutputInt(output);
@@ -457,6 +473,8 @@ QSizeF Config::logicalSizeForOutput(const KScreen::Output &output) const
     // ignore scale where scaling is not per-output
     if (supportedFeatures().testFlag(Feature::PerOutputScaling)) {
         size = size / output.scale();
+    } else if (supportedFeatures().testFlag(Feature::GlobalDownscaling) && d->globalScale < 1.0) {
+        size = size / d->globalScale;
     }
 
     // We can't use output.size(), because it does not reflect the actual rotation() set by caller.

@@ -63,6 +63,7 @@ public:
         AutoRotation = 1 << 4, ///< The backend supports automatic rotation of outputs.
         TabletMode = 1 << 5, ///< The backend supports querying if a device is in tablet mode.
         SynchronousOutputChanges = 1 << 6, ///< The backend supports blocking until the output setting changes are applied
+        GlobalDownscaling = 1 << 7, ///< The backend can draw a larger desktop and scale it down to the outputs.
     };
     Q_ENUM(Feature)
     Q_DECLARE_FLAGS(Features, Feature)
@@ -249,6 +250,25 @@ public:
      * @since 5.18
      */
     void setTabletModeEngaged(bool engaged);
+
+    /**
+     * The desktop-wide scale set by the user. Below 1, where the backend supports
+     * GlobalDownscaling, each output's logical size grows by its inverse, so the
+     * backend scales the larger desktop down to the output.
+     *
+     * The backend reports the scale that was last applied, so a config that is read
+     * and applied again keeps it.
+     *
+     * @see setGlobalScale
+     */
+    qreal globalScale() const;
+
+    /**
+     * Sets the desktop-wide scale and updates the outputs' logical sizes.
+     *
+     * @see globalScale
+     */
+    void setGlobalScale(qreal scale);
 
     QRect outputGeometryForOutput(const KScreen::Output &output) const;
 

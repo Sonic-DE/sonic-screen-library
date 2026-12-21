@@ -5,6 +5,7 @@ The building block SonicDE uses to detect your monitors and manage their resolut
 ## Unreleased
 
 - The monitor service no longer crashes when the display server stops, for example when you log out while monitors are changing.
+- Monitors can be scaled below 100%: the desktop is drawn larger and shrunk to fit each monitor, which Display settings uses for global scales under 100%.
 
 ## 6.8.2 (2026-11-10)
 
