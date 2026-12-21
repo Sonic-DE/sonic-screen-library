@@ -105,7 +105,10 @@ QByteArray Fake::edid(int outputId) const
 {
     Q_UNUSED(outputId);
     QFile file(mConfigFile);
-    file.open(QIODevice::ReadOnly);
+    if (!file.open(QIODevice::ReadOnly)) {
+        qWarning() << "Could not open" << mConfigFile << file.errorString();
+        return QByteArray();
+    }
 
     const QJsonDocument jsonDoc = QJsonDocument::fromJson(file.readAll());
     const QJsonObject json = jsonDoc.object();

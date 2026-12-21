@@ -89,8 +89,8 @@ void Parser::qvariant2qobject(const QVariantMap &variant, QObject *object)
         Q_ASSERT(property.isValid());
         if (property.isValid()) {
             QVariant value = iter.value();
-            if (value.canConvert(property.type())) {
-                value.convert(property.type());
+            if (value.canConvert(property.metaType())) {
+                value.convert(property.metaType());
                 object->setProperty(iter.key().toLatin1().constData(), value);
             } else if (QLatin1String("QVariant") == QLatin1String(property.typeName())) {
                 object->setProperty(iter.key().toLatin1().constData(), value);
