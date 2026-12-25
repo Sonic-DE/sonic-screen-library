@@ -18,7 +18,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLoggingCategory>
 #include <QRect>
 #include <QScreen>
 #include <QStandardPaths>
@@ -31,11 +30,10 @@
 #include "../config.h"
 #include "../configoperation.h"
 #include "../getconfigoperation.h"
-#include "../log.h"
 #include "../output.h"
 #include "../setconfigoperation.h"
 
-Q_LOGGING_CATEGORY(KSCREEN_DOCTOR, "kscreen.doctor")
+#include <Sonic/Logging/Log>
 
 static QTextStream cout(stdout);
 static QTextStream cerr(stderr);
@@ -139,12 +137,7 @@ void Doctor::start(QCommandLineParser *parser)
     }
 
     if (m_parser->isSet(QStringLiteral("log"))) {
-        const QString logmsg = m_parser->value(QStringLiteral("log"));
-        if (!Log::instance()->enabled()) {
-            qCWarning(KSCREEN_DOCTOR) << "Logging is disabled, unset KSCREEN_LOGGING in your environment.";
-        } else {
-            Log::log(logmsg);
-        }
+        sonicInfo().noquote() << m_parser->value(QStringLiteral("log"));
     }
     // We need to kick the event loop, otherwise .quit() hangs
     QTimer::singleShot(0, qApp->quit);
@@ -157,10 +150,7 @@ void Doctor::showBackends() const
     cout << "  * KSCREEN_BACKEND           : " << env_kscreen_backend << Qt::endl;
     auto env_kscreen_backend_inprocess = qEnvironmentVariable("KSCREEN_BACKEND_INPROCESS", QStringLiteral("[not set]"));
     cout << "  * KSCREEN_BACKEND_INPROCESS : " << env_kscreen_backend_inprocess << Qt::endl;
-    auto env_kscreen_logging = qEnvironmentVariable("KSCREEN_LOGGING", QStringLiteral("[not set]"));
-    cout << "  * KSCREEN_LOGGING           : " << env_kscreen_logging << Qt::endl;
 
-    cout << "Logging to                : " << (Log::instance()->enabled() ? Log::instance()->logFile() : QStringLiteral("[logging disabled]")) << Qt::endl;
     const auto backends = BackendManager::instance()->listBackends();
     auto preferred = BackendManager::instance()->preferredBackend();
     cout << "Preferred KScreen backend : " << green << preferred.fileName() << cr << Qt::endl;
@@ -206,7 +196,7 @@ OutputPtr Doctor::findOutput(const QString &query)
 
 void Doctor::parseOutputArgs()
 {
-    // qCDebug(KSCREEN_DOCTOR) << "POSARGS" << m_positionalArgs;
+    // sonicDebug() << "POSARGS" << m_positionalArgs;
     for (const QString &op : std::as_const(m_outputArgs)) {
         auto ops = op.split(QLatin1Char('.'));
         if (ops.count() > 2) {
@@ -223,12 +213,12 @@ void Doctor::parseOutputArgs()
 
                     auto reply = QDBusConnection::sessionBus().call(message);
                     if (reply.type() == QDBusMessage::ErrorMessage) {
-                        qCWarning(KSCREEN_DOCTOR) << "DBus error from KWin:" << reply.errorName() << reply.errorMessage();
+                        sonicWarning() << "DBus error from KWin:" << reply.errorName() << reply.errorMessage();
                         return;
                     }
                     auto args = reply.arguments();
                     if (args.isEmpty()) {
-                        qCWarning(KSCREEN_DOCTOR) << "activeOutputName returned no arguments";
+                        sonicWarning() << "activeOutputName returned no arguments";
                         return;
                     }
                     outputQuery = args.first().toString();
@@ -248,7 +238,7 @@ void Doctor::parseOutputArgs()
                 } else if (ops.count() == 4 && subcmd == QLatin1String("priority")) {
                     uint32_t priority = ops[3].toUInt(&ok);
                     if (!ok || priority > 100) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: allowed values for priority are from 1 to 100";
+                        sonicWarning() << "Wrong input: allowed values for priority are from 1 to 100";
                         qApp->exit(5);
                         return;
                     }
@@ -264,12 +254,12 @@ void Doctor::parseOutputArgs()
                         qApp->exit(9);
                         return;
                     }
-                    qCDebug(KSCREEN_DOCTOR) << "Output" << output_id << "set mode" << mode_id;
+                    sonicDebug() << "Output" << output_id << "set mode" << mode_id;
 
                 } else if (ops.count() == 4 && subcmd == QLatin1String("position")) {
                     QStringList _pos = ops[3].split(QLatin1Char(','));
                     if (_pos.count() != 2) {
-                        qCWarning(KSCREEN_DOCTOR) << "Invalid position:" << ops[3];
+                        sonicWarning() << "Invalid position:" << ops[3];
                         qApp->exit(5);
                         return;
                     }
@@ -292,7 +282,7 @@ void Doctor::parseOutputArgs()
                     }
                     // set scale
                     if (!ok || qFuzzyCompare(scale, 0.0)) {
-                        qCWarning(KSCREEN_DOCTOR) << "Could not set scale " << scale << " to output " << output_id;
+                        sonicWarning() << "Could not set scale " << scale << " to output " << output_id;
                         qApp->exit(9);
                         return;
                     }
@@ -316,7 +306,7 @@ void Doctor::parseOutputArgs()
                         rot = rotationMap[_rotation];
                     }
                     if (!ok) {
-                        qCWarning(KSCREEN_DOCTOR) << "Could not set orientation " << _rotation << " to output " << output_id;
+                        sonicWarning() << "Could not set orientation " << _rotation << " to output " << output_id;
                         qApp->exit(9);
                         return;
                     }
@@ -324,7 +314,7 @@ void Doctor::parseOutputArgs()
                 } else if (ops.count() == 4 && subcmd == QLatin1String("overscan")) {
                     const uint32_t overscan = ops[3].toInt();
                     if (overscan > 100) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: allowed values for overscan are from 0 to 100";
+                        sonicWarning() << "Wrong input: allowed values for overscan are from 0 to 100";
                         qApp->exit(9);
                         return;
                     }
@@ -339,7 +329,7 @@ void Doctor::parseOutputArgs()
                     } else if (_policy == QStringLiteral("automatic")) {
                         policy = KScreen::Output::VrrPolicy::Automatic;
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only allowed values are \"never\", \"always\" and \"automatic\"";
+                        sonicWarning() << "Wrong input: Only allowed values are \"never\", \"always\" and \"automatic\"";
                         qApp->exit(9);
                         return;
                     }
@@ -354,7 +344,7 @@ void Doctor::parseOutputArgs()
                     } else if (_range == QStringLiteral("limited")) {
                         range = KScreen::Output::RgbRange::Limited;
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only allowed values for rgbrange are \"automatic\", \"full\" and \"limited\"";
+                        sonicWarning() << "Wrong input: Only allowed values for rgbrange are \"automatic\", \"full\" and \"limited\"";
                         qApp->exit(9);
                         return;
                     }
@@ -368,14 +358,14 @@ void Doctor::parseOutputArgs()
                     } else if (_enable == "toggle") {
                         setHdrEnabled(output, !output->isHdrEnabled());
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only allowed values for hdr are \"enable\", \"disable\" and \"toggle\"";
+                        sonicWarning() << "Wrong input: Only allowed values for hdr are \"enable\", \"disable\" and \"toggle\"";
                         qApp->exit(9);
                         return;
                     }
                 } else if (ops.count() == 4 && subcmd == "sdr-brightness") {
                     const uint32_t brightness = ops[3].toInt();
                     if (brightness < 50 || brightness > 10000) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Allowed range for sdr-brightness is 50 to 10000";
+                        sonicWarning() << "Wrong input: Allowed range for sdr-brightness is 50 to 10000";
                         qApp->exit(9);
                         return;
                     }
@@ -389,7 +379,7 @@ void Doctor::parseOutputArgs()
                     } else if (_enable == "toggle") {
                         setWcgEnabled(output, !output->isWcgEnabled());
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only allowed values for wcg are \"enable\", \"disable\" and \"toggle\"";
+                        sonicWarning() << "Wrong input: Only allowed values for wcg are \"enable\", \"disable\" and \"toggle\"";
                         qApp->exit(9);
                         return;
                     }
@@ -407,7 +397,7 @@ void Doctor::parseOutputArgs()
                         setHdrEnabled(output, !isHdrEnabled);
                         setWcgEnabled(output, !isHdrEnabled);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only allowed values for hdrAndWcg are \"enable\", \"disable\" and \"toggle\"";
+                        sonicWarning() << "Wrong input: Only allowed values for hdrAndWcg are \"enable\", \"disable\" and \"toggle\"";
                         qApp->exit(9);
                         return;
                     }
@@ -428,7 +418,7 @@ void Doctor::parseOutputArgs()
                 } else if (ops.count() >= 4 && subcmd == "sdrGamut") {
                     const uint32_t wideness = ops[3].toUInt();
                     if (wideness > 100) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Allowed range for sdr wideness is 0 to 100";
+                        sonicWarning() << "Wrong input: Allowed range for sdr wideness is 0 to 100";
                         qApp->exit(9);
                         return;
                     }
@@ -440,7 +430,7 @@ void Doctor::parseOutputArgs()
                     } else if (const uint32_t nits = ops[3].toUInt(); nits != 0) {
                         output->setMaxPeakBrightnessOverride(nits);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: max brightness must be bigger than 0";
+                        sonicWarning() << "Wrong input: max brightness must be bigger than 0";
                         qApp->exit(9);
                         return;
                     }
@@ -451,7 +441,7 @@ void Doctor::parseOutputArgs()
                     } else if (const uint32_t nits = ops[3].toUInt(); nits != 0) {
                         output->setMaxAverageBrightnessOverride(nits);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: max average brightness must be bigger than 0";
+                        sonicWarning() << "Wrong input: max average brightness must be bigger than 0";
                         qApp->exit(9);
                         return;
                     }
@@ -463,7 +453,7 @@ void Doctor::parseOutputArgs()
                     } else if (const uint32_t nits10k = ops[3].toUInt(&ok); ok) {
                         output->setMinBrightnessOverride(nits10k / 10'000.0);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: couldn't parse" << ops[3];
+                        sonicWarning() << "Wrong input: couldn't parse" << ops[3];
                         qApp->exit(9);
                         return;
                     }
@@ -476,7 +466,7 @@ void Doctor::parseOutputArgs()
                     } else if (ops[3] == "EDID") {
                         output->setColorProfileSource(Output::ColorProfileSource::EDID);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: only allowed values for colorProfileSource are \"sRGB\", \"ICC\" and \"EDID\"";
+                        sonicWarning() << "Wrong input: only allowed values for colorProfileSource are \"sRGB\", \"ICC\" and \"EDID\"";
                         qApp->exit(9);
                         return;
                     }
@@ -487,7 +477,7 @@ void Doctor::parseOutputArgs()
                     } else if (ops[3] == "EDID") {
                         output->setHdrColorProfileSource(Output::ColorProfileSource::EDID);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: only allowed values for hdrColorProfileSource are \"ICC\" and \"EDID\"";
+                        sonicWarning() << "Wrong input: only allowed values for hdrColorProfileSource are \"ICC\" and \"EDID\"";
                         qApp->exit(9);
                         return;
                     }
@@ -495,7 +485,7 @@ void Doctor::parseOutputArgs()
                 } else if (ops.count() >= 4 && subcmd == "brightness") {
                     const uint32_t brightness = ops[3].toUInt();
                     if (brightness > 100) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Allowed range for brightness is 0 to 100";
+                        sonicWarning() << "Wrong input: Allowed range for brightness is 0 to 100";
                         qApp->exit(9);
                         return;
                     }
@@ -507,7 +497,7 @@ void Doctor::parseOutputArgs()
                     } else if (ops[3] == "preferAccuracy") {
                         output->setColorPowerPreference(Output::ColorPowerTradeoff::PreferAccuracy);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: only allowed values for colorPowerTradeoff are \"preferEfficiency\" and \"preferAccuracy\"";
+                        sonicWarning() << "Wrong input: only allowed values for colorPowerTradeoff are \"preferEfficiency\" and \"preferAccuracy\"";
                         qApp->exit(9);
                         return;
                     }
@@ -515,7 +505,7 @@ void Doctor::parseOutputArgs()
                 } else if (ops.count() >= 4 && subcmd == "dimming") {
                     const uint32_t dimming = ops[3].toUInt();
                     if (dimming > 100) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Allowed range for dimming is 0 to 100";
+                        sonicWarning() << "Wrong input: Allowed range for dimming is 0 to 100";
                         qApp->exit(9);
                         return;
                     }
@@ -527,7 +517,7 @@ void Doctor::parseOutputArgs()
                     } else {
                         const auto source = findOutput(ops[3]);
                         if (!source) {
-                            qCWarning(KSCREEN_DOCTOR, "No output %s", qPrintable(ops[3]));
+                            sonicWarning().noquote() << QString::asprintf("No output %s", qPrintable(ops[3]));
                             qApp->exit(9);
                             return;
                         }
@@ -541,7 +531,7 @@ void Doctor::parseOutputArgs()
                     } else if (action == "disallow") {
                         output->setDdcCiAllowed(false);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only allowed values for ddcCi are \"allow\" and \"disallow\"";
+                        sonicWarning() << "Wrong input: Only allowed values for ddcCi are \"allow\" and \"disallow\"";
                         qApp->exit(9);
                         return;
                     }
@@ -553,7 +543,7 @@ void Doctor::parseOutputArgs()
                         bool ok = false;
                         const uint32_t bpc = ops[3].toUInt(&ok);
                         if (!ok || bpc < 6 || bpc > 16 || bpc % 2 != 0) {
-                            qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only 'automatic' and whole numbers between 6 and 16 are allowed";
+                            sonicWarning() << "Wrong input: Only 'automatic' and whole numbers between 6 and 16 are allowed";
                             qApp->exit(9);
                             return;
                         }
@@ -566,7 +556,7 @@ void Doctor::parseOutputArgs()
                     } else if (ops[3] == "always") {
                         output->setEdrPolicy(Output::EdrPolicy::Always);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Only 'never' and 'automatic' are valid";
+                        sonicWarning() << "Wrong input: Only 'never' and 'automatic' are valid";
                         qApp->exit(9);
                         return;
                     }
@@ -574,7 +564,7 @@ void Doctor::parseOutputArgs()
                 } else if (ops.count() >= 4 && subcmd == "sharpness") {
                     const uint32_t sharpness = ops[3].toUInt();
                     if (sharpness > 100) {
-                        qCWarning(KSCREEN_DOCTOR) << "Wrong input: Allowed range for sharpness is 0 to 100";
+                        sonicWarning() << "Wrong input: Allowed range for sharpness is 0 to 100";
                         qApp->exit(9);
                         return;
                     }
@@ -587,7 +577,7 @@ void Doctor::parseOutputArgs()
                         if (ops[6] == "reduced") {
                             flags |= ModeInfo::Flag::ReducedBlanking;
                         } else if (ops[6] != "full") {
-                            qCWarning(KSCREEN_DOCTOR) << "Invalid input: Only 'reduced' or 'full' allowed";
+                            sonicWarning() << "Invalid input: Only 'reduced' or 'full' allowed";
                             qApp->exit(9);
                             return;
                         }
@@ -603,7 +593,7 @@ void Doctor::parseOutputArgs()
                     auto modes = output->customModes();
                     const int index = ops[3].toInt();
                     if (index < 0 || index >= modes.size()) {
-                        qCWarning(KSCREEN_DOCTOR) << "Invalid index";
+                        sonicWarning() << "Invalid index";
                         qApp->exit(9);
                         return;
                     }
@@ -616,7 +606,7 @@ void Doctor::parseOutputArgs()
                     } else if (ops[3] == "disable") {
                         output->setAutomaticBrightness(false);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Invalid input: Only 'enable' and 'disable' are allowed";
+                        sonicWarning() << "Invalid input: Only 'enable' and 'disable' are allowed";
                         qApp->exit(9);
                         return;
                     }
@@ -629,7 +619,7 @@ void Doctor::parseOutputArgs()
                     } else if (ops[3] == "always") {
                         setAutoRotatePolicy(output, KScreen::Output::AutoRotatePolicy::Always);
                     } else {
-                        qCWarning(KSCREEN_DOCTOR) << "Invalid input: Only 'never', 'inTabletMode', and 'always' are allowed";
+                        sonicWarning() << "Invalid input: Only 'never', 'inTabletMode', and 'always' are allowed";
                         qApp->exit(9);
                         return;
                     }
@@ -637,7 +627,7 @@ void Doctor::parseOutputArgs()
                     bool ok = false;
                     const uint32_t level = ops[3].toUInt(&ok);
                     if (level >= 5 || !ok) {
-                        qCWarning(KSCREEN_DOCTOR) << "Invalid input: Allowed values for abm level are 0, 1, 2, 3, 4";
+                        sonicWarning() << "Invalid input: Allowed values for abm level are 0, 1, 2, 3, 4";
                         qApp->exit(9);
                         return;
                     }
@@ -658,7 +648,7 @@ void Doctor::configReceived(KScreen::ConfigOperation *op)
     m_config = op->config();
 
     if (!m_config) {
-        qCWarning(KSCREEN_DOCTOR) << "Invalid config.";
+        sonicWarning() << "Invalid config.";
         return;
     }
 
@@ -989,7 +979,7 @@ void Doctor::showJson() const
 void Doctor::setEnabled(OutputPtr output, bool enable)
 {
     if (!(output->capabilities() & Output::Capability::Disable)) {
-        qCWarning(KSCREEN_DOCTOR) << "Output" << output->id() << "does not support disabling";
+        sonicWarning() << "Output" << output->id() << "does not support disabling";
         return;
     }
     cout << (enable ? "Enabling " : "Disabling ") << "output " << output->id() << Qt::endl;
@@ -999,7 +989,7 @@ void Doctor::setEnabled(OutputPtr output, bool enable)
 
 void Doctor::setPosition(OutputPtr output, const QPoint &pos)
 {
-    qCDebug(KSCREEN_DOCTOR) << "Set output position" << pos;
+    sonicDebug() << "Set output position" << pos;
     output->setPos(pos);
     m_changed = true;
 }
@@ -1010,7 +1000,7 @@ KScreen::ModePtr Doctor::findMode(OutputPtr output, const QString &query)
         auto name = QStringLiteral("%1x%2@%3")
                         .arg(QString::number(mode->size().width()), QString::number(mode->size().height()), QString::number(qRound(mode->refreshRate())));
         if (mode->id() == query || name == query) {
-            qCDebug(KSCREEN_DOCTOR) << "Taddaaa! Found mode" << mode->id() << name;
+            sonicDebug() << "Taddaaa! Found mode" << mode->id() << name;
             return mode;
         }
     }

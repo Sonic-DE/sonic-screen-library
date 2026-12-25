@@ -12,7 +12,7 @@
 #include <QTimer>
 #include <QtGui/private/qtx11extras_p.h>
 
-#include <kscreendpms_debug.h>
+#include <Sonic/Logging/Log>
 
 #include <xcb/dpms.h>
 
@@ -27,7 +27,7 @@ XcbDpmsHelper::XcbDpmsHelper()
     xcb_prefetch_extension_data(c, &xcb_dpms_id);
     auto *extension = xcb_get_extension_data(c, &xcb_dpms_id);
     if (!extension || !extension->present) {
-        qCWarning(KSCREEN_DPMS) << "DPMS extension not available";
+        sonicWarning() << "DPMS extension not available";
         setSupported(false);
         return;
     }
@@ -115,13 +115,13 @@ void XcbDpmsHelper::trigger(KScreen::Dpms::Mode mode, const QList<QScreen *> &sc
     auto *c = QX11Info::connection();
 
     if (screens != qGuiApp->screens()) {
-        qCWarning(KSCREEN_DPMS) << "DPMS actions are applied to all screens on X11";
+        sonicWarning() << "DPMS actions are applied to all screens on X11";
     }
 
     ScopedCPointer<xcb_dpms_info_reply_t> infoReply(xcb_dpms_info_reply(c, xcb_dpms_info(c), nullptr));
 
     if (!infoReply) {
-        qCWarning(KSCREEN_DPMS) << "Failed to query DPMS state, cannot trigger";
+        sonicWarning() << "Failed to query DPMS state, cannot trigger";
         return;
     }
 

@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QSignalSpy>
 #include <QTest>
+#include <Sonic/Logging/Log>
 
 #include "../src/backendmanager_p.h"
 #include "../src/config.h"
@@ -45,7 +46,7 @@ ConfigPtr TestModeListChange::getConfig()
     qputenv("KSCREEN_BACKEND_INPROCESS", "1");
     auto *op = new GetConfigOperation();
     if (!op->exec()) {
-        qWarning("ConfigOperation error: %s", qPrintable(op->errorString()));
+        sonicWarning().noquote() << QString::asprintf("ConfigOperation error: %s", qPrintable(op->errorString()));
         BackendManager::instance()->shutdownBackend();
         return ConfigPtr();
     }
@@ -90,7 +91,6 @@ KScreen::ModeList TestModeListChange::createModeList()
 
 void TestModeListChange::initTestCase()
 {
-    qputenv("KSCREEN_LOGGING", "false");
     qputenv("KSCREEN_BACKEND", "Fake");
 }
 

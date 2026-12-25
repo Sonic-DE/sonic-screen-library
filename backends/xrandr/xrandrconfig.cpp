@@ -222,8 +222,8 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
         // this happens, we are adding this debug code to try to
         // figure out how this happened.
         if (!currentMode) {
-            qWarning() << "Current mode is null:"
-                       << "ModeId:" << currentOutput->currentModeId() << "Mode: " << currentOutput->currentMode() << "Output: " << currentOutput->id();
+            sonicWarning() << "Current mode is null:"
+                           << "ModeId:" << currentOutput->currentModeId() << "Mode: " << currentOutput->currentMode() << "Output: " << currentOutput->id();
             printConfig(config);
             printInternalCond();
             continue;
@@ -233,7 +233,7 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
         const QRect geom = kscreenOutput->geometry();
         if (geom.right() > newScreenSize.width() || geom.bottom() > newScreenSize.height()) {
             if (!toDisable.contains(outputId)) {
-                qCDebug(KSCREEN_XRANDR) << "The new output would not fit into screen - new geometry: " << geom << ", new screen size:" << newScreenSize;
+                sonicDebug() << "The new output would not fit into screen - new geometry: " << geom << ", new screen size:" << newScreenSize;
                 toDisable.insert(outputId, kscreenOutput);
             }
         }
@@ -241,11 +241,11 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
 
     const KScreen::ScreenPtr kscreenScreen = config->screen();
     if (newScreenSize.width() > kscreenScreen->maxSize().width() || newScreenSize.height() > kscreenScreen->maxSize().height()) {
-        qCDebug(KSCREEN_XRANDR) << "The new screen size is too big - requested: " << newScreenSize << ", maximum: " << kscreenScreen->maxSize();
+        sonicDebug() << "The new screen size is too big - requested: " << newScreenSize << ", maximum: " << kscreenScreen->maxSize();
         return;
     }
 
-    qCDebug(KSCREEN_XRANDR) << "Needed CRTCs: " << neededCrtcs;
+    sonicDebug() << "Needed CRTCs: " << neededCrtcs;
 
     XCB::ScopedPointer<xcb_randr_get_screen_resources_reply_t> screenResources(XRandR::screenResources());
     if (!screenResources) {
@@ -253,41 +253,41 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
     }
 
     if (neededCrtcs > screenResources->num_crtcs) {
-        qCDebug(KSCREEN_XRANDR) << "We need more CRTCs than we have available - requested: " << neededCrtcs << ", available: " << screenResources->num_crtcs;
+        sonicDebug() << "We need more CRTCs than we have available - requested: " << neededCrtcs << ", available: " << screenResources->num_crtcs;
         return;
     }
 
-    qCDebug(KSCREEN_XRANDR) << "Actions to perform:\n"
-                            << "\tPriorities:" << prioritiesDiffer;
+    sonicDebug() << "Actions to perform:\n"
+                 << "\tPriorities:" << prioritiesDiffer;
     for (auto it = prioritiesChange.constBegin(); it != prioritiesChange.constEnd(); it++) {
         const auto &[before, after] = it.value();
         if (before != after) {
-            qCDebug(KSCREEN_XRANDR) << "\tOutput" << it.key() << "\n"
-                                    << "\t\tOld:" << (before.has_value() ? QString::number(before.value()) : QStringLiteral("none")) << "\n"
-                                    << "\t\tNew:" << (after.has_value() ? QString::number(after.value()) : QStringLiteral("none"));
+            sonicDebug() << "\tOutput" << it.key() << "\n"
+                         << "\t\tOld:" << (before.has_value() ? QString::number(before.value()) : QStringLiteral("none")) << "\n"
+                         << "\t\tNew:" << (after.has_value() ? QString::number(after.value()) : QStringLiteral("none"));
         }
     }
 
-    qCDebug(KSCREEN_XRANDR) << "\tChange Screen Size:" << (newScreenSize != currentScreenSize);
+    sonicDebug() << "\tChange Screen Size:" << (newScreenSize != currentScreenSize);
     if (newScreenSize != currentScreenSize) {
-        qCDebug(KSCREEN_XRANDR) << "\t\tOld:" << currentScreenSize << "\n"
-                                << "\t\tIntermediate:" << intermediateScreenSize << "\n"
-                                << "\t\tNew:" << newScreenSize;
+        sonicDebug() << "\t\tOld:" << currentScreenSize << "\n"
+                     << "\t\tIntermediate:" << intermediateScreenSize << "\n"
+                     << "\t\tNew:" << newScreenSize;
     }
 
-    qCDebug(KSCREEN_XRANDR) << "\tDisable outputs:" << !toDisable.isEmpty();
+    sonicDebug() << "\tDisable outputs:" << !toDisable.isEmpty();
     if (!toDisable.isEmpty()) {
-        qCDebug(KSCREEN_XRANDR) << "\t\t" << toDisable.keys();
+        sonicDebug() << "\t\t" << toDisable.keys();
     }
 
-    qCDebug(KSCREEN_XRANDR) << "\tChange outputs:" << !toChange.isEmpty();
+    sonicDebug() << "\tChange outputs:" << !toChange.isEmpty();
     if (!toChange.isEmpty()) {
-        qCDebug(KSCREEN_XRANDR) << "\t\t" << toChange.keys();
+        sonicDebug() << "\t\t" << toChange.keys();
     }
 
-    qCDebug(KSCREEN_XRANDR) << "\tEnable outputs:" << !toEnable.isEmpty();
+    sonicDebug() << "\tEnable outputs:" << !toEnable.isEmpty();
     if (!toEnable.isEmpty()) {
-        qCDebug(KSCREEN_XRANDR) << "\t\t" << toEnable.keys();
+        sonicDebug() << "\t\t" << toEnable.keys();
     }
 
     m_globalScale = config->globalScale();
@@ -320,7 +320,7 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
              * to re-enable it, then update screen size too */
             if (toDisable.contains(output->id())) {
                 output->setEnabled(false);
-                qCDebug(KSCREEN_XRANDR) << "Output failed to change: " << output->name();
+                sonicDebug() << "Output failed to change: " << output->name();
                 forceScreenSizeUpdate = true;
             }
         }
@@ -328,7 +328,7 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
 
     for (const KScreen::OutputPtr &output : toEnable) {
         if (!enableOutput(output)) {
-            qCDebug(KSCREEN_XRANDR) << "Output failed to be Enabled: " << output->name();
+            sonicDebug() << "Output failed to be Enabled: " << output->name();
             forceScreenSizeUpdate = true;
         }
     }
@@ -344,7 +344,7 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
         QSize newSize = newScreenSize;
         if (forceScreenSizeUpdate) {
             newSize = screenSize(config);
-            qCDebug(KSCREEN_XRANDR) << "Forced to change screen size: " << newSize;
+            sonicDebug() << "Forced to change screen size: " << newSize;
         }
         setScreenSize(newSize);
     }
@@ -352,97 +352,97 @@ void XRandRConfig::applyKScreenConfig(const KScreen::ConfigPtr &config)
 
 void XRandRConfig::printConfig(const ConfigPtr &config) const
 {
-    qCDebug(KSCREEN_XRANDR) << "KScreen version:" /*<< LIBKSCREEN_VERSION*/;
+    sonicDebug() << "KScreen version:" /*<< LIBKSCREEN_VERSION*/;
 
     if (!config) {
-        qCDebug(KSCREEN_XRANDR) << "Config is invalid";
+        sonicDebug() << "Config is invalid";
         return;
     }
     if (!config->screen()) {
-        qCDebug(KSCREEN_XRANDR) << "No screen in the configuration, broken backend";
+        sonicDebug() << "No screen in the configuration, broken backend";
         return;
     }
 
-    qCDebug(KSCREEN_XRANDR) << "Screen:"
-                            << "\n"
-                            << "\tmaxSize:" << config->screen()->maxSize() << "\n"
-                            << "\tminSize:" << config->screen()->minSize() << "\n"
-                            << "\tcurrentSize:" << config->screen()->currentSize();
+    sonicDebug() << "Screen:"
+                 << "\n"
+                 << "\tmaxSize:" << config->screen()->maxSize() << "\n"
+                 << "\tminSize:" << config->screen()->minSize() << "\n"
+                 << "\tcurrentSize:" << config->screen()->currentSize();
 
     const OutputList outputs = config->outputs();
     for (const OutputPtr &output : outputs) {
-        qCDebug(KSCREEN_XRANDR) << "\n-----------------------------------------------------\n"
-                                << "\n"
-                                << "Id: " << output->id() << "\n"
-                                << "Name: " << output->name() << "\n"
-                                << "Type: " << output->type() << "\n"
-                                << "Connected: " << output->isConnected();
+        sonicDebug() << "\n-----------------------------------------------------\n"
+                     << "\n"
+                     << "Id: " << output->id() << "\n"
+                     << "Name: " << output->name() << "\n"
+                     << "Type: " << output->type() << "\n"
+                     << "Connected: " << output->isConnected();
 
         if (!output->isConnected()) {
             continue;
         }
 
-        qCDebug(KSCREEN_XRANDR) << "Enabled: " << output->isEnabled() << "\n"
-                                << "Priority: " << output->priority() << "\n"
-                                << "Rotation: " << output->rotation() << "\n"
-                                << "Pos: " << output->pos() << "\n"
-                                << "MMSize: " << output->sizeMm();
+        sonicDebug() << "Enabled: " << output->isEnabled() << "\n"
+                     << "Priority: " << output->priority() << "\n"
+                     << "Rotation: " << output->rotation() << "\n"
+                     << "Pos: " << output->pos() << "\n"
+                     << "MMSize: " << output->sizeMm();
         if (output->currentMode()) {
-            qCDebug(KSCREEN_XRANDR) << "Size: " << output->currentMode()->size();
+            sonicDebug() << "Size: " << output->currentMode()->size();
         }
 
-        qCDebug(KSCREEN_XRANDR) << "Clones: " << (output->clones().isEmpty() ? QStringLiteral("None") : QString::number(output->clones().count())) << "\n"
-                                << "Mode: " << output->currentModeId() << "\n"
-                                << "Preferred Mode: " << output->preferredModeId() << "\n"
-                                << "Preferred modes: " << output->preferredModes() << "\n"
-                                << "Modes: ";
+        sonicDebug() << "Clones: " << (output->clones().isEmpty() ? QStringLiteral("None") : QString::number(output->clones().count())) << "\n"
+                     << "Mode: " << output->currentModeId() << "\n"
+                     << "Preferred Mode: " << output->preferredModeId() << "\n"
+                     << "Preferred modes: " << output->preferredModes() << "\n"
+                     << "Modes: ";
 
         ModeList modes = output->modes();
         for (const ModePtr &mode : modes) {
-            qCDebug(KSCREEN_XRANDR) << "\t" << mode->id() << "  " << mode->name() << " " << mode->size() << " " << mode->refreshRate();
+            sonicDebug() << "\t" << mode->id() << "  " << mode->name() << " " << mode->size() << " " << mode->refreshRate();
         }
 
         Edid *edid = output->edid();
-        qCDebug(KSCREEN_XRANDR) << "EDID Info: ";
+        sonicDebug() << "EDID Info: ";
         if (edid && edid->isValid()) {
-            qCDebug(KSCREEN_XRANDR) << "\tDevice ID: " << edid->deviceId() << "\n"
-                                    << "\tName: " << edid->name() << "\n"
-                                    << "\tVendor: " << edid->vendor() << "\n"
-                                    << "\tSerial: " << edid->serial() << "\n"
-                                    << "\tEISA ID: " << edid->eisaId() << "\n"
-                                    << "\tHash: " << edid->hash() << "\n"
-                                    << "\tWidth: " << edid->width() << "\n"
-                                    << "\tHeight: " << edid->height() << "\n"
-                                    << "\tGamma: " << edid->gamma() << "\n"
-                                    << "\tRed: " << edid->red() << "\n"
-                                    << "\tGreen: " << edid->green() << "\n"
-                                    << "\tBlue: " << edid->blue() << "\n"
-                                    << "\tWhite: " << edid->white();
+            sonicDebug() << "\tDevice ID: " << edid->deviceId() << "\n"
+                         << "\tName: " << edid->name() << "\n"
+                         << "\tVendor: " << edid->vendor() << "\n"
+                         << "\tSerial: " << edid->serial() << "\n"
+                         << "\tEISA ID: " << edid->eisaId() << "\n"
+                         << "\tHash: " << edid->hash() << "\n"
+                         << "\tWidth: " << edid->width() << "\n"
+                         << "\tHeight: " << edid->height() << "\n"
+                         << "\tGamma: " << edid->gamma() << "\n"
+                         << "\tRed: " << edid->red() << "\n"
+                         << "\tGreen: " << edid->green() << "\n"
+                         << "\tBlue: " << edid->blue() << "\n"
+                         << "\tWhite: " << edid->white();
         } else {
-            qCDebug(KSCREEN_XRANDR) << "\tUnavailable";
+            sonicDebug() << "\tUnavailable";
         }
     }
 }
 
 void XRandRConfig::printInternalCond() const
 {
-    qCDebug(KSCREEN_XRANDR) << "Internal config in xrandr";
+    sonicDebug() << "Internal config in xrandr";
     for (const XRandROutput *output : m_outputs) {
-        qCDebug(KSCREEN_XRANDR) << "Id: " << output->id() << "\n"
-                                << "Current Mode: " << output->currentMode() << "\n"
-                                << "Current mode id: " << output->currentModeId() << "\n"
-                                << "Connected: " << output->isConnected() << "\n"
-                                << "Enabled: " << output->isEnabled() << "\n"
-                                << "Priority: " << output->priority();
+        sonicDebug() << "Id: " << output->id() << "\n"
+                     << "Current Mode: " << output->currentMode() << "\n"
+                     << "Current mode id: " << output->currentModeId() << "\n"
+                     << "Connected: " << output->isConnected() << "\n"
+                     << "Enabled: " << output->isEnabled() << "\n"
+                     << "Priority: " << output->priority();
         if (!output->isEnabled()) {
             continue;
         }
 
         XRandRMode::Map modes = output->modes();
         for (const XRandRMode *mode : modes) {
-            qCDebug(KSCREEN_XRANDR) << "\t" << mode->id() << "\n"
-                                    << "\t" << mode->name() << "\n"
-                                    << "\t" << mode->size() << mode->refreshRate();
+            sonicDebug() << "\t" << mode->id() << "\n"
+                         << "\t" << mode->name() << "\n"
+                         << "\t" << mode->size() << mode->refreshRate();
         }
     }
 }
@@ -457,7 +457,7 @@ QSize XRandRConfig::screenSize(const KScreen::ConfigPtr &config) const
 
         const ModePtr currentMode = output->currentMode();
         if (!currentMode) {
-            qCDebug(KSCREEN_XRANDR) << "Output: " << output->name() << " has no current Mode!";
+            sonicDebug() << "Output: " << output->name() << " has no current Mode!";
             continue;
         }
 
@@ -466,7 +466,7 @@ QSize XRandRConfig::screenSize(const KScreen::ConfigPtr &config) const
     }
 
     const QSize size = QSize(rect.width(), rect.height());
-    qCDebug(KSCREEN_XRANDR) << "Requested screen size is" << size;
+    sonicDebug() << "Requested screen size is" << size;
     return size;
 }
 
@@ -476,11 +476,11 @@ bool XRandRConfig::setScreenSize(const QSize &size) const
     const int widthMM = (25.4 * size.width()) / dpi;
     const int heightMM = (25.4 * size.height()) / dpi;
 
-    qCDebug(KSCREEN_XRANDR) << "RRSetScreenSize"
-                            << "\n"
-                            << "\tDPI:" << dpi << "\n"
-                            << "\tSize:" << size << "\n"
-                            << "\tSizeMM:" << QSize(widthMM, heightMM);
+    sonicDebug() << "RRSetScreenSize"
+                 << "\n"
+                 << "\tDPI:" << dpi << "\n"
+                 << "\tSize:" << size << "\n"
+                 << "\tSizeMM:" << QSize(widthMM, heightMM);
 
     xcb_randr_set_screen_size(XCB::connection(), XRandR::rootWindow(), size.width(), size.height(), widthMM, heightMM);
     m_screen->update(size);
@@ -489,9 +489,9 @@ bool XRandRConfig::setScreenSize(const QSize &size) const
 
 void XRandRConfig::setOutputPriority(xcb_randr_output_t outputId, uint32_t priority) const
 {
-    qCDebug(KSCREEN_XRANDR) << "RRSetOutputPrimary"
-                            << "\n"
-                            << "\tNew priority:" << priority;
+    sonicDebug() << "RRSetOutputPrimary"
+                 << "\n"
+                 << "\tNew priority:" << priority;
 
     if (m_outputs.contains(outputId)) {
         m_outputs[outputId]->setPriority(priority);
@@ -505,15 +505,15 @@ bool XRandRConfig::disableOutput(const OutputPtr &kscreenOutput) const
     Q_ASSERT(xOutput->crtc());
 
     if (!xOutput->crtc()) {
-        qCWarning(KSCREEN_XRANDR) << "Attempting to disable output without CRTC, wth?";
+        sonicWarning() << "Attempting to disable output without CRTC, wth?";
         return false;
     }
 
     const xcb_randr_crtc_t crtc = xOutput->crtc()->crtc();
 
-    qCDebug(KSCREEN_XRANDR) << "RRSetCrtcConfig (disable output)"
-                            << "\n"
-                            << "\tCRTC:" << crtc;
+    sonicDebug() << "RRSetCrtcConfig (disable output)"
+                 << "\n"
+                 << "\tCRTC:" << crtc;
 
     xOutput->setPriority(0);
 
@@ -531,10 +531,10 @@ bool XRandRConfig::disableOutput(const OutputPtr &kscreenOutput) const
     XCB::ScopedPointer<xcb_randr_set_crtc_config_reply_t> reply(xcb_randr_set_crtc_config_reply(XCB::connection(), cookie, nullptr));
 
     if (!reply) {
-        qCDebug(KSCREEN_XRANDR) << "\tResult: unknown (error)";
+        sonicDebug() << "\tResult: unknown (error)";
         return false;
     }
-    qCDebug(KSCREEN_XRANDR) << "\tResult:" << reply->status;
+    sonicDebug() << "\tResult:" << reply->status;
 
     // Update the cached output now, otherwise we get RRNotify_CrtcChange notification
     // for an outdated output, which can lead to a crash.
@@ -549,16 +549,16 @@ bool XRandRConfig::disableOutput(const OutputPtr &kscreenOutput) const
 bool XRandRConfig::enableOutput(const OutputPtr &kscreenOutput) const
 {
     XRandRCrtc *freeCrtc = nullptr;
-    qCDebug(KSCREEN_XRANDR) << m_crtcs;
+    sonicDebug() << m_crtcs;
 
     for (XRandRCrtc *crtc : m_crtcs) {
         crtc->update();
-        qCDebug(KSCREEN_XRANDR) << "Testing CRTC" << crtc->crtc() << "\n"
-                                << "\tFree:" << crtc->isFree() << "\n"
-                                << "\tMode:" << crtc->mode() << "\n"
-                                << "\tPossible outputs:" << crtc->possibleOutputs() << "\n"
-                                << "\tConnected outputs:" << crtc->outputs() << "\n"
-                                << "\tGeometry:" << crtc->geometry();
+        sonicDebug() << "Testing CRTC" << crtc->crtc() << "\n"
+                     << "\tFree:" << crtc->isFree() << "\n"
+                     << "\tMode:" << crtc->mode() << "\n"
+                     << "\tPossible outputs:" << crtc->possibleOutputs() << "\n"
+                     << "\tConnected outputs:" << crtc->outputs() << "\n"
+                     << "\tGeometry:" << crtc->geometry();
 
         if (crtc->isFree() && crtc->possibleOutputs().contains(kscreenOutput->id())) {
             freeCrtc = crtc;
@@ -567,7 +567,7 @@ bool XRandRConfig::enableOutput(const OutputPtr &kscreenOutput) const
     }
 
     if (!freeCrtc) {
-        qCWarning(KSCREEN_XRANDR) << "Failed to get free CRTC for output" << kscreenOutput->id();
+        sonicWarning() << "Failed to get free CRTC for output" << kscreenOutput->id();
         return false;
     }
 
@@ -575,14 +575,14 @@ bool XRandRConfig::enableOutput(const OutputPtr &kscreenOutput) const
     const int modeId = kscreenOutput->currentMode() ? kscreenOutput->currentModeId().toInt() : kscreenOutput->preferredModeId().toInt();
     xOutput->updateLogicalSize(kscreenOutput, freeCrtc);
 
-    qCDebug(KSCREEN_XRANDR) << "RRSetCrtcConfig (enable output)"
-                            << "\n"
-                            << "\tOutput:" << kscreenOutput->id() << "(" << kscreenOutput->name() << ")"
-                            << "\n"
-                            << "\tNew CRTC:" << freeCrtc->crtc() << "\n"
-                            << "\tPos:" << kscreenOutput->pos() << "\n"
-                            << "\tMode:" << kscreenOutput->currentMode() << "Preferred:" << kscreenOutput->preferredModeId() << "\n"
-                            << "\tRotation:" << kscreenOutput->rotation();
+    sonicDebug() << "RRSetCrtcConfig (enable output)"
+                 << "\n"
+                 << "\tOutput:" << kscreenOutput->id() << "(" << kscreenOutput->name() << ")"
+                 << "\n"
+                 << "\tNew CRTC:" << freeCrtc->crtc() << "\n"
+                 << "\tPos:" << kscreenOutput->pos() << "\n"
+                 << "\tMode:" << kscreenOutput->currentMode() << "Preferred:" << kscreenOutput->preferredModeId() << "\n"
+                 << "\tRotation:" << kscreenOutput->rotation();
 
     if (!sendConfig(kscreenOutput, freeCrtc)) {
         return false;
@@ -599,21 +599,21 @@ bool XRandRConfig::changeOutput(const KScreen::OutputPtr &kscreenOutput) const
     Q_ASSERT(xOutput);
 
     if (!xOutput->crtc()) {
-        qCDebug(KSCREEN_XRANDR) << "Output" << kscreenOutput->id() << "has no CRTC, falling back to enableOutput()";
+        sonicDebug() << "Output" << kscreenOutput->id() << "has no CRTC, falling back to enableOutput()";
         return enableOutput(kscreenOutput);
     }
 
     int modeId = kscreenOutput->currentMode() ? kscreenOutput->currentModeId().toInt() : kscreenOutput->preferredModeId().toInt();
     xOutput->updateLogicalSize(kscreenOutput);
 
-    qCDebug(KSCREEN_XRANDR) << "RRSetCrtcConfig (change output)"
-                            << "\n"
-                            << "\tOutput:" << kscreenOutput->id() << "(" << kscreenOutput->name() << ")"
-                            << "\n"
-                            << "\tCRTC:" << xOutput->crtc()->crtc() << "\n"
-                            << "\tPos:" << kscreenOutput->pos() << "\n"
-                            << "\tMode:" << kscreenOutput->currentMode() << "Preferred:" << kscreenOutput->preferredModeId() << "\n"
-                            << "\tRotation:" << kscreenOutput->rotation();
+    sonicDebug() << "RRSetCrtcConfig (change output)"
+                 << "\n"
+                 << "\tOutput:" << kscreenOutput->id() << "(" << kscreenOutput->name() << ")"
+                 << "\n"
+                 << "\tCRTC:" << xOutput->crtc()->crtc() << "\n"
+                 << "\tPos:" << kscreenOutput->pos() << "\n"
+                 << "\tMode:" << kscreenOutput->currentMode() << "Preferred:" << kscreenOutput->preferredModeId() << "\n"
+                 << "\tRotation:" << kscreenOutput->rotation();
 
     if (!sendConfig(kscreenOutput, xOutput->crtc())) {
         return false;
@@ -642,13 +642,13 @@ bool XRandRConfig::sendConfig(const KScreen::OutputPtr &kscreenOutput, XRandRCrt
 
     XCB::ScopedPointer<xcb_randr_set_crtc_config_reply_t> reply(xcb_randr_set_crtc_config_reply(XCB::connection(), cookie, nullptr));
     if (!reply) {
-        qCDebug(KSCREEN_XRANDR) << "\tResult: unknown (error)";
+        sonicDebug() << "\tResult: unknown (error)";
         return false;
     }
 
     crtc->updateTimestamp(reply->timestamp);
 
-    qCDebug(KSCREEN_XRANDR) << "\tResult: " << reply->status << " timestamp: " << reply->timestamp;
+    sonicDebug() << "\tResult: " << reply->status << " timestamp: " << reply->timestamp;
     return (reply->status == XCB_RANDR_SET_CONFIG_SUCCESS);
 }
 

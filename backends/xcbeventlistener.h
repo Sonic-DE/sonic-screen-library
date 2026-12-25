@@ -7,7 +7,6 @@
 #pragma once
 
 #include <QAbstractNativeEventFilter>
-#include <QLoggingCategory>
 #include <QObject>
 #include <QRect>
 
@@ -51,5 +50,3 @@ protected:
 
     uint32_t m_window;
 };
-
-Q_DECLARE_LOGGING_CATEGORY(KSCREEN_XCB_HELPER)

@@ -139,13 +139,13 @@ XRandRCrtc *XRandROutput::crtc() const
 
 void XRandROutput::update(xcb_randr_crtc_t crtc, xcb_randr_mode_t mode, xcb_randr_connection_t conn)
 {
-    qCDebug(KSCREEN_XRANDR) << "XRandROutput" << m_id << "update"
-                            << "\n"
-                            << "\tm_connected:" << m_connected << "\n"
-                            << "\tm_crtc" << m_crtc << "\n"
-                            << "\tCRTC:" << crtc << "\n"
-                            << "\tMODE:" << mode << "\n"
-                            << "\tConnection:" << conn;
+    sonicDebug() << "XRandROutput" << m_id << "update"
+                 << "\n"
+                 << "\tm_connected:" << m_connected << "\n"
+                 << "\tm_crtc" << m_crtc << "\n"
+                 << "\tCRTC:" << crtc << "\n"
+                 << "\tMODE:" << mode << "\n"
+                 << "\tConnection:" << conn;
 
     // Connected or disconnected
     if (isConnected() != (conn == XCB_RANDR_CONNECTION_CONNECTED)) {
@@ -451,7 +451,7 @@ void XRandROutput::updateLogicalSize(const KScreen::OutputPtr &output, XRandRCrt
     auto cookie = xcb_randr_set_crtc_transform_checked(XCB::connection(), crtc->crtc(), transform, filterName.size(), filterName.data(), 0, nullptr);
     xcb_generic_error_t *error = xcb_request_check(XCB::connection(), cookie);
     if (error) {
-        qCDebug(KSCREEN_XRANDR) << "Error on logical size transformation!";
+        sonicDebug() << "Error on logical size transformation!";
         free(error);
     }
 }

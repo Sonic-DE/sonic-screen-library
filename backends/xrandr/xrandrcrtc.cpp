@@ -55,10 +55,10 @@ QList<xcb_randr_output_t> XRandRCrtc::outputs() const
 bool XRandRCrtc::connectOutput(xcb_randr_output_t output)
 {
     update();
-    qCDebug(KSCREEN_XRANDR) << "Connected output" << output << "to CRTC" << m_crtc;
+    sonicDebug() << "Connected output" << output << "to CRTC" << m_crtc;
 
     if (!m_possibleOutputs.contains(output)) {
-        qCDebug(KSCREEN_XRANDR) << "Output" << output << "is not an allowed output for CRTC" << m_crtc;
+        sonicDebug() << "Output" << output << "is not an allowed output for CRTC" << m_crtc;
         return false;
     }
 
@@ -71,7 +71,7 @@ bool XRandRCrtc::connectOutput(xcb_randr_output_t output)
 void XRandRCrtc::disconectOutput(xcb_randr_output_t output)
 {
     update();
-    qCDebug(KSCREEN_XRANDR) << "Disconnected output" << output << "from CRTC" << m_crtc;
+    sonicDebug() << "Disconnected output" << output << "from CRTC" << m_crtc;
 
     const int index = m_outputs.indexOf(output);
     if (index > -1) {
@@ -120,7 +120,7 @@ void XRandRCrtc::update(xcb_randr_mode_t mode, xcb_randr_rotation_t rotation, co
 void XRandRCrtc::updateTimestamp(const xcb_timestamp_t tmstamp)
 {
     if (tmstamp > m_timestamp) {
-        qCDebug(KSCREEN_XRANDR) << "XRandRCrtc " << m_crtc << " m_timestamp update " << m_timestamp << " => " << tmstamp;
+        sonicDebug() << "XRandRCrtc " << m_crtc << " m_timestamp update " << m_timestamp << " => " << tmstamp;
         m_timestamp = tmstamp;
     }
 }
@@ -128,7 +128,7 @@ void XRandRCrtc::updateTimestamp(const xcb_timestamp_t tmstamp)
 void XRandRCrtc::updateConfigTimestamp(const xcb_timestamp_t tmstamp)
 {
     if (tmstamp > m_configTimestamp) {
-        qCDebug(KSCREEN_XRANDR) << "XRandRCrtc " << m_crtc << " m_configTimestamp update" << m_configTimestamp << " => " << tmstamp;
+        sonicDebug() << "XRandRCrtc " << m_crtc << " m_configTimestamp update" << m_configTimestamp << " => " << tmstamp;
         m_configTimestamp = tmstamp;
     }
 }

@@ -31,7 +31,7 @@ bool XRandR::s_xorgCacheInitialized = false;
 
 using namespace KScreen;
 
-Q_LOGGING_CATEGORY(KSCREEN_XRANDR, "kscreen.xrandr")
+SONIC_LOGGING_COMPONENT("org.sonicde.screen-library.xrandr")
 
 XRandR::XRandR()
     : KScreen::AbstractBackend()
@@ -64,7 +64,7 @@ XRandR::XRandR()
         m_isValid = true;
     } else {
         XCB::closeConnection();
-        qCWarning(KSCREEN_XRANDR) << "XRandR extension not available or unsupported version";
+        sonicWarning() << "XRandR extension not available or unsupported version";
         return;
     }
 
@@ -94,7 +94,7 @@ XRandR::XRandR()
         m_configChangeCompressor->setSingleShot(true);
         m_configChangeCompressor->setInterval(500);
         connect(m_configChangeCompressor, &QTimer::timeout, [&]() {
-            qCDebug(KSCREEN_XRANDR) << "Emitting configChanged()";
+            sonicDebug() << "Emitting configChanged()";
             Q_EMIT configChanged(config());
         });
 
@@ -132,14 +132,14 @@ void XRandR::outputChanged(xcb_randr_output_t output, xcb_randr_crtc_t crtc, xcb
         XCB::OutputInfo info(output, XCB_TIME_CURRENT_TIME);
         if (info.isNull()) {
             s_internalConfig->removeOutput(output);
-            qCDebug(KSCREEN_XRANDR) << "Output" << output << " removed";
+            sonicDebug() << "Output" << output << " removed";
             return;
         }
         // info is valid: the output is still there
     }
 
     xOutput->update(crtc, mode, connection);
-    qCDebug(KSCREEN_XRANDR) << "Output" << xOutput->id() << ": connected =" << xOutput->isConnected() << ", enabled =" << xOutput->isEnabled();
+    sonicDebug() << "Output" << xOutput->id() << ": connected =" << xOutput->isConnected() << ", enabled =" << xOutput->isEnabled();
 }
 
 void XRandR::crtcChanged(xcb_randr_crtc_t crtc, xcb_randr_mode_t mode, xcb_randr_rotation_t rotation, const QRect &geom, xcb_timestamp_t timestamp)
@@ -182,9 +182,9 @@ QFuture<SetConfigResult> XRandR::setConfig(const ConfigPtr &config)
         return QtFuture::makeReadyFuture<SetConfigResult>(std::unexpected(QStringLiteral("config is nullptr!")));
     }
 
-    qCDebug(KSCREEN_XRANDR) << "XRandR::setConfig";
+    sonicDebug() << "XRandR::setConfig";
     s_internalConfig->applyKScreenConfig(config);
-    qCDebug(KSCREEN_XRANDR) << "XRandR::setConfig done!";
+    sonicDebug() << "XRandR::setConfig done!";
     return QtFuture::makeReadyFuture(SetConfigResult());
 }
 

@@ -7,7 +7,6 @@
 #include <QCoreApplication>
 #include <QDBusConnectionInterface>
 #include <QElapsedTimer>
-#include <QLoggingCategory>
 #include <QObject>
 #include <QSignalSpy>
 #include <QTest>
@@ -20,7 +19,7 @@
 #include "../src/output.h"
 #include "../src/setconfigoperation.h"
 
-Q_LOGGING_CATEGORY(KSCREEN, "kscreen")
+#include <Sonic/Logging/Log>
 
 using namespace KScreen;
 
@@ -66,7 +65,7 @@ void TestInProcess::initTestCase()
     if (!bus->isServiceRegistered(kscreenServiceName)) {
         auto reply = bus->startService(kscreenServiceName);
         if (!reply.isValid()) {
-            qDebug() << "D-Bus service org.kde.KScreen could not be started, skipping out-of-process tests";
+            sonicDebug() << "D-Bus service org.kde.KScreen could not be started, skipping out-of-process tests";
             m_backendServiceInstalled = false;
         }
     }
@@ -74,7 +73,6 @@ void TestInProcess::initTestCase()
 
 void TestInProcess::init()
 {
-    qputenv("KSCREEN_LOGGING", "false");
     // Make sure we do everything in-process
     qputenv("KSCREEN_BACKEND_INPROCESS", "1");
     // Use Fake backend with one of the json configs
@@ -171,13 +169,13 @@ void TestInProcess::testBackendCaching()
         QVERIFY(t_x_cold > t_x_warm);
         QVERIFY(t_x_cold > t_cold);
         return;
-        qDebug() << "ip  speedup for cached access:" << (qreal)((qreal)t_cold / (qreal)t_warm);
-        qDebug() << "oop speedup for cached access:" << (qreal)((qreal)t_x_cold / (qreal)t_x_warm);
-        qDebug() << "out-of vs. in-process speedup:" << (qreal)((qreal)t_x_warm / (qreal)t_warm);
-        qDebug() << "cold oop:   " << ((qreal)t_x_cold / 1000000);
-        qDebug() << "cached oop: " << ((qreal)t_x_warm / 1000000);
-        qDebug() << "cold in process:   " << ((qreal)t_cold / 1000000);
-        qDebug() << "cached in process: " << ((qreal)t_warm / 1000000);
+        sonicDebug() << "ip  speedup for cached access:" << (qreal)((qreal)t_cold / (qreal)t_warm);
+        sonicDebug() << "oop speedup for cached access:" << (qreal)((qreal)t_x_cold / (qreal)t_x_warm);
+        sonicDebug() << "out-of vs. in-process speedup:" << (qreal)((qreal)t_x_warm / (qreal)t_warm);
+        sonicDebug() << "cold oop:   " << ((qreal)t_x_cold / 1000000);
+        sonicDebug() << "cached oop: " << ((qreal)t_x_warm / 1000000);
+        sonicDebug() << "cold in process:   " << ((qreal)t_cold / 1000000);
+        sonicDebug() << "cached in process: " << ((qreal)t_warm / 1000000);
     }
 }
 
@@ -218,12 +216,12 @@ void TestInProcess::testConfigApply()
     auto op = new GetConfigOperation();
     op->exec();
     auto config = op->config();
-    //     qDebug() << "op:" << config->outputs().count();
+    //     sonicDebug() << "op:" << config->outputs().count();
     auto output = config->outputs().first();
-    //     qDebug() << "res:" << output->geometry();
-    //     qDebug() << "modes:" << output->modes();
+    //     sonicDebug() << "res:" << output->geometry();
+    //     sonicDebug() << "modes:" << output->modes();
     auto m0 = output->modes().first();
-    // qDebug() << "m0:" << m0->id() << m0;
+    // sonicDebug() << "m0:" << m0->id() << m0;
     output->setCurrentModeId(m0->id());
     QVERIFY(Config::canBeApplied(config));
 
@@ -260,17 +258,17 @@ void TestInProcess::testConfigMonitor()
     auto op = new GetConfigOperation();
     op->exec();
     auto config = op->config();
-    //     qDebug() << "op:" << config->outputs().count();
+    //     sonicDebug() << "op:" << config->outputs().count();
     auto output = config->outputs().first();
-    //     qDebug() << "res:" << output->geometry();
-    //     qDebug() << "modes:" << output->modes();
+    //     sonicDebug() << "res:" << output->geometry();
+    //     sonicDebug() << "modes:" << output->modes();
     auto m0 = output->modes().first();
-    // qDebug() << "m0:" << m0->id() << m0;
+    // sonicDebug() << "m0:" << m0->id() << m0;
     output->setCurrentModeId(m0->id());
     QVERIFY(Config::canBeApplied(config));
 
     QSignalSpy monitorSpy(ConfigMonitor::instance(), &ConfigMonitor::configurationChanged);
-    qDebug() << "MOnitorspy connencted.";
+    sonicDebug() << "MOnitorspy connencted.";
     ConfigMonitor::instance()->addConfig(config);
 
     auto setop = new SetConfigOperation(config);

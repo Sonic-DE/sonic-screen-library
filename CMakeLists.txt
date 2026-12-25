@@ -20,7 +20,6 @@ include(ECMSetupVersion)
 include(ECMMarkAsTest)
 include(ECMGenerateHeaders)
 include(ECMGeneratePkgConfigFile)
-include(ECMQtDeclareLoggingCategory)
 include(ECMAddQch)
 include(ECMPoQmTools)
 include(FeatureSummary)
@@ -37,6 +36,7 @@ if (Qt6Gui_VERSION VERSION_GREATER_EQUAL "6.10.0")
 endif()
 
 find_package(XCB REQUIRED COMPONENTS XCB RANDR DPMS)
+find_package(SonicLogging ${KF6_MIN_VERSION} CONFIG REQUIRED)
 
 option(BUILD_QCH "Build API documentation in QCH format (for e.g. Qt Assistant, Qt Creator & KDevelop)" OFF)
 add_feature_info(QCH ${BUILD_QCH} "API documentation in QCH format (for e.g. Qt Assistant, Qt Creator & KDevelop)")
@@ -110,6 +110,5 @@ install(FILES
   DESTINATION "${KDE_INSTALL_INCLUDEDIR_KF}"
   COMPONENT Devel
 )
-ecm_qt_install_logging_categories(EXPORT KSCREEN FILE libkscreen.categories DESTINATION ${KDE_INSTALL_LOGGINGCATEGORIESDIR})
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

@@ -9,7 +9,9 @@
 #include <QCommandLineParser>
 #include <QGuiApplication>
 
-#include <QDebug>
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.screen-library.doctor")
 
 /** Usage example:
  * kscreen-doctor --set output.0.disable output.1.mode.1 output.1.enable"
@@ -27,6 +29,8 @@
 
 int main(int argc, char **argv)
 {
+    // A command-line tool: scripts read its warnings from stderr.
+    Sonic::Logging::install({.mirrorToStderr = true});
     const QString desc = QStringLiteral(
         "kscreen-doctor allows to change the screen setup from the command-line.\n"
         "\n"
@@ -116,7 +120,7 @@ int main(int argc, char **argv)
                                                          QStringLiteral("Do not apply the dpms change to the output with said model names"),
                                                          QStringLiteral("connector"));
     QCommandLineOption log = QCommandLineOption(QStringList() << QStringLiteral("l") << QStringLiteral("log"),
-                                                QStringLiteral("Write a comment to the log file"),
+                                                QStringLiteral("Write a comment to the log"),
                                                 QStringLiteral("comment"));
 
     QCommandLineParser parser;

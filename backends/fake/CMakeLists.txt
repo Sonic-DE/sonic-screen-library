@@ -22,6 +22,7 @@ target_link_libraries(KSC_Fake
     Qt::Core
     Qt::DBus
     KF6::Screen
+    Sonic::Logging
 )
 
 install(TARGETS KSC_Fake DESTINATION ${KDE_INSTALL_PLUGINDIR}/kf6/kscreen/)

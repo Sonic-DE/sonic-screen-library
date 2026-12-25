@@ -12,8 +12,8 @@
 #include "config.h"
 #include "configoperation_p.h"
 #include "configserializer_p.h"
-#include "kscreen_debug.h"
 #include "output.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusPendingCall>
 #include <QDBusPendingCallWatcher>
@@ -154,13 +154,13 @@ void SetConfigOperationPrivate::normalizeOutputPositions()
     if (!offsetX && !offsetY) {
         return;
     }
-    qCDebug(KSCREEN) << "Correcting output positions by:" << QPoint(offsetX, offsetY);
+    sonicDebug() << "Correcting output positions by:" << QPoint(offsetX, offsetY);
     for (const KScreen::OutputPtr &output : outputs) {
         if (!output->isConnected() || !output->isEnabled()) {
             continue;
         }
         QPoint newPos = QPoint(output->pos().x() - offsetX, output->pos().y() - offsetY);
-        qCDebug(KSCREEN) << "Moved output from" << output->pos() << "to" << newPos;
+        sonicDebug() << "Moved output from" << output->pos() << "to" << newPos;
         output->setPos(newPos);
     }
 }

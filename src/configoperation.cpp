@@ -11,7 +11,7 @@
 #include "backendmanager_p.h"
 #include "configoperation_p.h"
 
-#include "kscreen_debug.h"
+#include <Sonic/Logging/Log>
 
 using namespace KScreen;
 
@@ -124,7 +124,7 @@ KScreen::AbstractBackend *ConfigOperationPrivate::loadBackend()
     auto backend = KScreen::BackendManager::instance()->loadBackendInProcess(name);
     if (backend == nullptr) {
         const QString &e = QStringLiteral("Plugin does not provide valid KScreen backend");
-        qCDebug(KSCREEN) << e;
+        sonicDebug() << e;
         q->setError(e);
         q->emitResult();
     }

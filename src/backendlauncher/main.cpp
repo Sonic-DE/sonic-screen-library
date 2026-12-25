@@ -9,18 +9,20 @@
 #include <QGuiApplication>
 
 #include "backendloader.h"
-#include "kscreen_backendLauncher_debug.h"
-#include "log.h"
+
+#include <Sonic/Logging/Logging>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.screen-library.backend-launcher")
 
 int main(int argc, char **argv)
 {
-    KScreen::Log::instance();
+    Sonic::Logging::install();
     QGuiApplication::setDesktopSettingsAware(false);
     QCoreApplication::setAttribute(Qt::AA_DisableSessionManager);
     QGuiApplication app(argc, argv);
 
     if (!QDBusConnection::sessionBus().registerService(QStringLiteral("org.kde.KScreen"))) {
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << "Cannot register org.kde.KScreen service. Another launcher already running?";
+        sonicWarning() << "Cannot register org.kde.KScreen service. Another launcher already running?";
         return -1;
     }
 

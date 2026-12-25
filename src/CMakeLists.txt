@@ -14,27 +14,10 @@ set(libkscreen_SRCS
     output.cpp
     edid.cpp
     mode.cpp
-    log.cpp log.h
+    sonic_logging_component.cpp
 )
 
 qt_add_dbus_interface(libkscreen_SRCS ${CMAKE_SOURCE_DIR}/interfaces/org.kde.KScreen.Backend.xml backendinterface)
-
-ecm_qt_declare_logging_category(libkscreen_SRCS
-                                HEADER kscreen_debug.h
-                                IDENTIFIER KSCREEN 
-                                CATEGORY_NAME org.kde.kscreen
-				DESCRIPTION "kscreen"
-				EXPORT KSCREEN
-)
-
-ecm_qt_declare_logging_category(libkscreen_SRCS
-                                HEADER kscreen_debug_edid.h
-                                IDENTIFIER KSCREEN_EDID
-                                CATEGORY_NAME org.kde.kscreen.edid
-				DESCRIPTION "Kscreen edid"
-				EXPORT KSCREEN
-)
-
 
 add_library(KF6Screen SHARED ${libkscreen_SRCS})
 generate_export_header(KF6Screen BASE_NAME KScreen)
@@ -48,6 +31,7 @@ target_link_libraries(KF6Screen
     PRIVATE
     Qt::DBus
     Qt::GuiPrivate # for QX11Info
+    Sonic::Logging
 )
 
 set_target_properties(KF6Screen PROPERTIES
@@ -63,7 +47,6 @@ add_library(KF6::Screen ALIAS KF6Screen)
 
 ecm_generate_headers(KScreen_HEADERS
     HEADER_NAMES
-        Log
         Mode
         Output
         EDID

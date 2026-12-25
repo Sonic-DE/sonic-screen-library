@@ -16,7 +16,6 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QLoggingCategory>
 #include <QMetaObject>
 #include <QMetaProperty>
 
@@ -50,8 +49,8 @@ ConfigPtr Parser::fromJson(const QString &path)
 {
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly)) {
-        qWarning() << file.errorString();
-        qWarning() << "File: " << path;
+        sonicWarning() << file.errorString();
+        sonicWarning() << "File: " << path;
         return ConfigPtr();
     }
 
@@ -76,12 +75,12 @@ void Parser::qvariant2qobject(const QVariantMap &variant, QObject *object)
     for (QVariantMap::const_iterator iter = variant.begin(); iter != variant.end(); ++iter) {
         const int propertyIndex = metaObject->indexOfProperty(qPrintable(iter.key()));
         if (propertyIndex == -1) {
-            // qWarning() << "Skipping non-existent property" << iter.key();
+            // sonicWarning() << "Skipping non-existent property" << iter.key();
             continue;
         }
         const QMetaProperty metaProperty = metaObject->property(propertyIndex);
         if (!metaProperty.isWritable()) {
-            // qWarning() << "Skipping read-only property" << iter.key();
+            // sonicWarning() << "Skipping read-only property" << iter.key();
             continue;
         }
 
@@ -166,7 +165,7 @@ OutputPtr Parser::outputFromJson(QMap<QString, QVariant> map)
     } else if (type.contains("Unknown")) {
         output->setType(Output::Unknown);
     } else {
-        qCWarning(KSCREEN_FAKE) << "Output Type not translated:" << type;
+        sonicWarning() << "Output Type not translated:" << type;
     }
     map.remove(QStringLiteral("type"));
 
@@ -189,7 +188,7 @@ OutputPtr Parser::outputFromJson(QMap<QString, QVariant> map)
 
     auto scale = QStringLiteral("scale");
     if (map.contains(scale)) {
-        qDebug() << "Scale found:" << map[scale].toReal();
+        sonicDebug() << "Scale found:" << map[scale].toReal();
         output->setScale(map[scale].toReal());
         map.remove(scale);
     }

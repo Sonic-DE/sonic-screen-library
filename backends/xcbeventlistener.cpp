@@ -11,7 +11,7 @@
 #include <QGuiApplication>
 #include <QtGui/private/qtx11extras_p.h>
 
-Q_LOGGING_CATEGORY(KSCREEN_XCB_HELPER, "kscreen.xcb.helper")
+#include <Sonic/Logging/Log>
 
 XCBEventListener::XCBEventListener()
     : m_isRandrPresent(false)
@@ -27,11 +27,11 @@ XCBEventListener::XCBEventListener()
     auto cookie = xcb_randr_query_version(c, XCB_RANDR_MAJOR_VERSION, XCB_RANDR_MINOR_VERSION);
     const auto *queryExtension = xcb_get_extension_data(c, &xcb_randr_id);
     if (!queryExtension) {
-        qCDebug(KSCREEN_XCB_HELPER) << "Fail to query for xrandr extension";
+        sonicDebug() << "Fail to query for xrandr extension";
         return;
     }
     if (!queryExtension->present) {
-        qCDebug(KSCREEN_XCB_HELPER) << "XRandR extension is not present at all";
+        sonicDebug() << "XRandR extension is not present at all";
         return;
     }
 
@@ -44,15 +44,15 @@ XCBEventListener::XCBEventListener()
     auto *versionReply = xcb_randr_query_version_reply(c, cookie, &error);
     Q_ASSERT_X(versionReply, "xrandrxcbhelper", "Query to fetch xrandr version failed");
     if (error) {
-        qFatal("Error while querying for xrandr version: %d", error->error_code);
+        sonicFatal().noquote() << QString::asprintf("Error while querying for xrandr version: %d", error->error_code);
     }
     m_versionMajor = versionReply->major_version;
     m_versionMinor = versionReply->minor_version;
     free(versionReply);
 
-    qCDebug(KSCREEN_XCB_HELPER).nospace() << "Detected XRandR " << m_versionMajor << "." << m_versionMinor;
-    qCDebug(KSCREEN_XCB_HELPER) << "Event Base: " << m_randrBase;
-    qCDebug(KSCREEN_XCB_HELPER) << "Event Error: " << m_randrErrorBase;
+    sonicDebug().nospace() << "Detected XRandR " << m_versionMajor << "." << m_versionMinor;
+    sonicDebug() << "Event Base: " << m_randrBase;
+    sonicDebug() << "Event Error: " << m_randrErrorBase;
 
     uint32_t rWindow = QX11Info::appRootWindow();
     m_window = xcb_generate_id(c);
@@ -138,15 +138,15 @@ void XCBEventListener::handleScreenChange(xcb_generic_event_t *e)
         return;
     }
 
-    qCDebug(KSCREEN_XCB_HELPER) << "RRScreenChangeNotify";
-    qCDebug(KSCREEN_XCB_HELPER) << "\tTimestamp: " << e2->timestamp;
-    qCDebug(KSCREEN_XCB_HELPER) << "\tConfig_timestamp: " << e2->config_timestamp;
-    qCDebug(KSCREEN_XCB_HELPER) << "\tWindow:" << e2->request_window;
-    qCDebug(KSCREEN_XCB_HELPER) << "\tRoot:" << e2->root;
-    qCDebug(KSCREEN_XCB_HELPER) << "\tRotation: " << rotationToString((xcb_randr_rotation_t)e2->rotation);
-    qCDebug(KSCREEN_XCB_HELPER) << "\tSize ID:" << e2->sizeID;
-    qCDebug(KSCREEN_XCB_HELPER) << "\tSize: " << e2->width << e2->height;
-    qCDebug(KSCREEN_XCB_HELPER) << "\tSizeMM: " << e2->mwidth << e2->mheight;
+    sonicDebug() << "RRScreenChangeNotify";
+    sonicDebug() << "\tTimestamp: " << e2->timestamp;
+    sonicDebug() << "\tConfig_timestamp: " << e2->config_timestamp;
+    sonicDebug() << "\tWindow:" << e2->request_window;
+    sonicDebug() << "\tRoot:" << e2->root;
+    sonicDebug() << "\tRotation: " << rotationToString((xcb_randr_rotation_t)e2->rotation);
+    sonicDebug() << "\tSize ID:" << e2->sizeID;
+    sonicDebug() << "\tSize: " << e2->width << e2->height;
+    sonicDebug() << "\tSizeMM: " << e2->mwidth << e2->mheight;
 
     Q_EMIT screenChanged((xcb_randr_rotation_t)e2->rotation, QSize(e2->width, e2->height), QSize(e2->mwidth, e2->mheight));
     Q_EMIT outputsChanged();
@@ -158,24 +158,24 @@ void XCBEventListener::handleXRandRNotify(xcb_generic_event_t *e)
 
     if (randrEvent->subCode == XCB_RANDR_NOTIFY_CRTC_CHANGE) {
         xcb_randr_crtc_change_t crtc = randrEvent->u.cc;
-        qCDebug(KSCREEN_XCB_HELPER) << "RRNotify_CrtcChange";
-        qCDebug(KSCREEN_XCB_HELPER) << "\tTimestamp: " << crtc.timestamp;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tCRTC: " << crtc.crtc;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tMode: " << crtc.mode;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tRotation: " << rotationToString((xcb_randr_rotation_t)crtc.rotation);
-        qCDebug(KSCREEN_XCB_HELPER) << "\tGeometry: " << crtc.x << crtc.y << crtc.width << crtc.height;
+        sonicDebug() << "RRNotify_CrtcChange";
+        sonicDebug() << "\tTimestamp: " << crtc.timestamp;
+        sonicDebug() << "\tCRTC: " << crtc.crtc;
+        sonicDebug() << "\tMode: " << crtc.mode;
+        sonicDebug() << "\tRotation: " << rotationToString((xcb_randr_rotation_t)crtc.rotation);
+        sonicDebug() << "\tGeometry: " << crtc.x << crtc.y << crtc.width << crtc.height;
         Q_EMIT crtcChanged(crtc.crtc, crtc.mode, (xcb_randr_rotation_t)crtc.rotation, QRect(crtc.x, crtc.y, crtc.width, crtc.height), crtc.timestamp);
 
     } else if (randrEvent->subCode == XCB_RANDR_NOTIFY_OUTPUT_CHANGE) {
         xcb_randr_output_change_t output = randrEvent->u.oc;
-        qCDebug(KSCREEN_XCB_HELPER) << "RRNotify_OutputChange";
-        qCDebug(KSCREEN_XCB_HELPER) << "\tTimestamp: " << output.timestamp;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tOutput: " << output.output;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tCRTC: " << output.crtc;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tMode: " << output.mode;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tRotation: " << rotationToString((xcb_randr_rotation_t)output.rotation);
-        qCDebug(KSCREEN_XCB_HELPER) << "\tConnection: " << connectionToString((xcb_randr_connection_t)output.connection);
-        qCDebug(KSCREEN_XCB_HELPER) << "\tSubpixel Order: " << output.subpixel_order;
+        sonicDebug() << "RRNotify_OutputChange";
+        sonicDebug() << "\tTimestamp: " << output.timestamp;
+        sonicDebug() << "\tOutput: " << output.output;
+        sonicDebug() << "\tCRTC: " << output.crtc;
+        sonicDebug() << "\tMode: " << output.mode;
+        sonicDebug() << "\tRotation: " << rotationToString((xcb_randr_rotation_t)output.rotation);
+        sonicDebug() << "\tConnection: " << connectionToString((xcb_randr_connection_t)output.connection);
+        sonicDebug() << "\tSubpixel Order: " << output.subpixel_order;
         Q_EMIT outputChanged(output.output, output.crtc, output.mode, (xcb_randr_connection_t)output.connection);
 
     } else if (randrEvent->subCode == XCB_RANDR_NOTIFY_OUTPUT_PROPERTY) {
@@ -184,12 +184,11 @@ void XCBEventListener::handleXRandRNotify(xcb_generic_event_t *e)
         XCB::ScopedPointer<xcb_get_atom_name_reply_t> reply(
             xcb_get_atom_name_reply(QX11Info::connection(), xcb_get_atom_name(QX11Info::connection(), property.atom), nullptr));
 
-        qCDebug(KSCREEN_XCB_HELPER) << "RRNotify_OutputProperty (ignored)";
-        qCDebug(KSCREEN_XCB_HELPER) << "\tTimestamp: " << property.timestamp;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tOutput: " << property.output;
-        qCDebug(KSCREEN_XCB_HELPER) << "\tProperty: "
-                                    << QByteArray::fromRawData(xcb_get_atom_name_name(reply.data()), xcb_get_atom_name_name_length(reply.data()));
-        qCDebug(KSCREEN_XCB_HELPER) << "\tState (newValue, Deleted): " << property.status;
+        sonicDebug() << "RRNotify_OutputProperty (ignored)";
+        sonicDebug() << "\tTimestamp: " << property.timestamp;
+        sonicDebug() << "\tOutput: " << property.output;
+        sonicDebug() << "\tProperty: " << QByteArray::fromRawData(xcb_get_atom_name_name(reply.data()), xcb_get_atom_name_name_length(reply.data()));
+        sonicDebug() << "\tState (newValue, Deleted): " << property.status;
     }
 }
 

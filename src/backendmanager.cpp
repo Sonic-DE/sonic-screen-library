@@ -13,8 +13,7 @@
 #include "configmonitor.h"
 #include "configserializer_p.h"
 #include "getconfigoperation.h"
-#include "kscreen_debug.h"
-#include "log.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -52,7 +51,6 @@ BackendManager::BackendManager()
     , mInProcessBackend(nullptr)
     , mMethod(OutOfProcess)
 {
-    Log::instance();
     // Decide whether to run in, or out-of-process
 
     // if KSCREEN_BACKEND_INPROCESS is set explicitly, we respect that
@@ -144,8 +142,8 @@ QFileInfo BackendManager::preferredBackend(const QString &backend)
             return f;
         }
     }
-    //     qCWarning(KSCREEN) << "No preferred backend found. KSCREEN_BACKEND is set to " << env_kscreen_backend;
-    //     qCWarning(KSCREEN) << "falling back to " << fallback.fileName();
+    //     sonicWarning() << "No preferred backend found. KSCREEN_BACKEND is set to " << env_kscreen_backend;
+    //     sonicWarning() << "falling back to " << fallback.fileName();
     return fallback;
 }
 
@@ -180,7 +178,7 @@ KScreen::AbstractBackend *BackendManager::loadBackendPlugin(QPluginLoader *loade
     loader->setFileName(finfo.filePath());
     QObject *instance = loader->instance();
     if (!instance) {
-        qCDebug(KSCREEN) << loader->errorString();
+        sonicDebug() << loader->errorString();
         return nullptr;
     }
 
@@ -188,14 +186,14 @@ KScreen::AbstractBackend *BackendManager::loadBackendPlugin(QPluginLoader *loade
     if (backend) {
         backend->init(arguments);
         if (!backend->isValid()) {
-            qCDebug(KSCREEN) << "Skipping" << backend->name() << "backend";
+            sonicDebug() << "Skipping" << backend->name() << "backend";
             delete backend;
             return nullptr;
         }
-        // qCDebug(KSCREEN) << "Loaded" << backend->name() << "backend";
+        // sonicDebug() << "Loaded" << backend->name() << "backend";
         return backend;
     } else {
-        qCDebug(KSCREEN) << finfo.fileName() << "does not provide valid KScreen backend";
+        sonicDebug() << finfo.fileName() << "does not provide valid KScreen backend";
     }
 
     return nullptr;
@@ -205,8 +203,8 @@ KScreen::AbstractBackend *BackendManager::loadBackendInProcess(const QString &na
 {
     Q_ASSERT(mMethod == InProcess);
     if (mMethod == OutOfProcess) {
-        qCWarning(KSCREEN) << "You are trying to load a backend in process, while the BackendManager is set to use OutOfProcess communication. Use "
-                              "loadBackendPlugin() instead.";
+        sonicWarning() << "You are trying to load a backend in process, while the BackendManager is set to use OutOfProcess communication. Use "
+                          "loadBackendPlugin() instead.";
         return nullptr;
     }
     if (mInProcessBackend != nullptr && (name.isEmpty() || mInProcessBackend->name() == name)) {
@@ -223,7 +221,7 @@ KScreen::AbstractBackend *BackendManager::loadBackendInProcess(const QString &na
     if (!backend) {
         return nullptr;
     }
-    // qCDebug(KSCREEN) << "Connecting ConfigMonitor to backend.";
+    // sonicDebug() << "Connecting ConfigMonitor to backend.";
     ConfigMonitor::instance()->connectInProcessBackend(backend);
     mInProcessBackend = backend;
     setConfig(backend->config());
@@ -284,7 +282,7 @@ void BackendManager::onBackendRequestDone(QDBusPendingCallWatcher *watcher)
     // Most probably we requested an explicit backend that is different than the
     // one already loaded in the launcher
     if (reply.isError()) {
-        qCWarning(KSCREEN) << "Failed to request backend:" << reply.error().name() << ":" << reply.error().message();
+        sonicWarning() << "Failed to request backend:" << reply.error().name() << ":" << reply.error().message();
         invalidateInterface();
         emitBackendReady();
         return;
@@ -294,7 +292,7 @@ void BackendManager::onBackendRequestDone(QDBusPendingCallWatcher *watcher)
     // to initialize, or the launcher did not find any suitable backend for the
     // current platform.
     if (!reply.value()) {
-        qCWarning(KSCREEN) << "Failed to request backend: unknown error";
+        sonicWarning() << "Failed to request backend: unknown error";
         invalidateInterface();
         emitBackendReady();
         return;
@@ -307,7 +305,7 @@ void BackendManager::onBackendRequestDone(QDBusPendingCallWatcher *watcher)
     }
     mInterface = new org::kde::kscreen::Backend(QStringLiteral("org.kde.KScreen"), QStringLiteral("/backend"), QDBusConnection::sessionBus());
     if (!mInterface->isValid()) {
-        qCWarning(KSCREEN) << "Backend successfully requested, but we failed to obtain a valid DBus interface for it";
+        sonicWarning() << "Backend successfully requested, but we failed to obtain a valid DBus interface for it";
         invalidateInterface();
         emitBackendReady();
         return;
@@ -352,7 +350,7 @@ ConfigPtr BackendManager::config() const
 
 void BackendManager::setConfig(ConfigPtr c)
 {
-    // qCDebug(KSCREEN) << "BackendManager::setConfig, outputs:" << c->outputs().count();
+    // sonicDebug() << "BackendManager::setConfig, outputs:" << c->outputs().count();
     mConfig = c;
 }
 

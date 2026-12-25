@@ -16,7 +16,10 @@
 #include <QGuiApplication>
 #include <QRect>
 #include <QScreen>
+#include <Sonic/Logging/Log>
 #include <cstdint>
+
+SONIC_LOGGING_COMPONENT("org.sonicde.screen-library.printconfig")
 // #include <QX11Info>
 
 using namespace KScreen;
@@ -77,12 +80,12 @@ void TestPnp::configReady(KScreen::ConfigOperation *op)
 {
     m_config = qobject_cast<KScreen::GetConfigOperation *>(op)->config();
     if (!m_config) {
-        qDebug() << "Config is invalid, probably backend couldn't load";
+        sonicDebug() << "Config is invalid, probably backend couldn't load";
         qApp->quit();
         return;
     }
     if (!m_config->screen()) {
-        qDebug() << "No screen in the configuration, broken backend";
+        sonicDebug() << "No screen in the configuration, broken backend";
         qApp->quit();
         return;
     }
@@ -97,63 +100,63 @@ void TestPnp::configReady(KScreen::ConfigOperation *op)
 
 void TestPnp::print()
 {
-    qDebug() << "Screen:";
-    qDebug() << "\tmaxSize:" << m_config->screen()->maxSize();
-    qDebug() << "\tminSize:" << m_config->screen()->minSize();
-    qDebug() << "\tcurrentSize:" << m_config->screen()->currentSize();
+    sonicDebug() << "Screen:";
+    sonicDebug() << "\tmaxSize:" << m_config->screen()->maxSize();
+    sonicDebug() << "\tminSize:" << m_config->screen()->minSize();
+    sonicDebug() << "\tcurrentSize:" << m_config->screen()->currentSize();
 
     const OutputList outputs = m_config->outputs();
     for (const OutputPtr &output : outputs) {
-        qDebug() << "\n-----------------------------------------------------\n";
-        qDebug() << "Id: " << output->id();
-        qDebug() << "Name: " << output->name();
-        qDebug() << "Type: " << typetoString(output->type());
-        qDebug() << "Connected: " << output->isConnected();
+        sonicDebug() << "\n-----------------------------------------------------\n";
+        sonicDebug() << "Id: " << output->id();
+        sonicDebug() << "Name: " << output->name();
+        sonicDebug() << "Type: " << typetoString(output->type());
+        sonicDebug() << "Connected: " << output->isConnected();
         if (!output->isConnected()) {
             continue;
         }
-        qDebug() << "Enabled: " << output->isEnabled();
-        qDebug() << "Priority: " << output->priority();
-        qDebug() << "Rotation: " << output->rotation();
-        qDebug() << "Pos: " << output->pos();
-        qDebug() << "MMSize: " << output->sizeMm();
+        sonicDebug() << "Enabled: " << output->isEnabled();
+        sonicDebug() << "Priority: " << output->priority();
+        sonicDebug() << "Rotation: " << output->rotation();
+        sonicDebug() << "Pos: " << output->pos();
+        sonicDebug() << "MMSize: " << output->sizeMm();
         if (output->currentMode()) {
-            qDebug() << "Size: " << output->currentMode()->size();
+            sonicDebug() << "Size: " << output->currentMode()->size();
         }
         if (output->clones().isEmpty()) {
-            qDebug() << "Clones: "
-                     << "None";
+            sonicDebug() << "Clones: "
+                         << "None";
         } else {
-            qDebug() << "Clones: " << output->clones().count();
+            sonicDebug() << "Clones: " << output->clones().count();
         }
-        qDebug() << "Mode: " << output->currentModeId();
-        qDebug() << "Preferred Mode: " << output->preferredModeId();
-        qDebug() << "Preferred modes: " << output->preferredModes();
-        qDebug() << "Modes: ";
+        sonicDebug() << "Mode: " << output->currentModeId();
+        sonicDebug() << "Preferred Mode: " << output->preferredModeId();
+        sonicDebug() << "Preferred modes: " << output->preferredModes();
+        sonicDebug() << "Modes: ";
 
         const ModeList modes = output->modes();
         for (const ModePtr &mode : modes) {
-            qDebug() << "\t" << mode->id() << "  " << mode->name() << " " << mode->size() << " " << mode->refreshRate();
+            sonicDebug() << "\t" << mode->id() << "  " << mode->name() << " " << mode->size() << " " << mode->refreshRate();
         }
 
         const Edid *const edid = output->edid();
-        qDebug() << "EDID Info: ";
+        sonicDebug() << "EDID Info: ";
         if (edid && edid->isValid()) {
-            qDebug() << "\tDevice ID: " << edid->deviceId();
-            qDebug() << "\tName: " << edid->name();
-            qDebug() << "\tVendor: " << edid->vendor();
-            qDebug() << "\tSerial: " << edid->serial();
-            qDebug() << "\tEISA ID: " << edid->eisaId();
-            qDebug() << "\tHash: " << edid->hash();
-            qDebug() << "\tWidth: " << edid->width();
-            qDebug() << "\tHeight: " << edid->height();
-            qDebug() << "\tGamma: " << edid->gamma();
-            qDebug() << "\tRed: " << edid->red();
-            qDebug() << "\tGreen: " << edid->green();
-            qDebug() << "\tBlue: " << edid->blue();
-            qDebug() << "\tWhite: " << edid->white();
+            sonicDebug() << "\tDevice ID: " << edid->deviceId();
+            sonicDebug() << "\tName: " << edid->name();
+            sonicDebug() << "\tVendor: " << edid->vendor();
+            sonicDebug() << "\tSerial: " << edid->serial();
+            sonicDebug() << "\tEISA ID: " << edid->eisaId();
+            sonicDebug() << "\tHash: " << edid->hash();
+            sonicDebug() << "\tWidth: " << edid->width();
+            sonicDebug() << "\tHeight: " << edid->height();
+            sonicDebug() << "\tGamma: " << edid->gamma();
+            sonicDebug() << "\tRed: " << edid->red();
+            sonicDebug() << "\tGreen: " << edid->green();
+            sonicDebug() << "\tBlue: " << edid->blue();
+            sonicDebug() << "\tWhite: " << edid->white();
         } else {
-            qDebug() << "\tUnavailable";
+            sonicDebug() << "\tUnavailable";
         }
     }
 }

@@ -7,8 +7,8 @@
 
 #include "output.h"
 #include "edid.h"
-#include "kscreen_debug.h"
 #include "mode.h"
+#include <Sonic/Logging/Log>
 
 #include <QCryptographicHash>
 #include <QGuiApplication>

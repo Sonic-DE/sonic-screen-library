@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QSignalSpy>
 #include <QTest>
+#include <Sonic/Logging/Log>
 
 #include "../src/backendmanager_p.h"
 #include "../src/config.h"
@@ -45,7 +46,7 @@ ConfigPtr testScreenConfig::getConfig()
     qputenv("KSCREEN_BACKEND_INPROCESS", "1");
     auto *op = new GetConfigOperation();
     if (!op->exec()) {
-        qWarning("ConfigOperation error: %s", qPrintable(op->errorString()));
+        sonicWarning().noquote() << QString::asprintf("ConfigOperation error: %s", qPrintable(op->errorString()));
         BackendManager::instance()->shutdownBackend();
         return ConfigPtr();
     }
@@ -57,7 +58,6 @@ ConfigPtr testScreenConfig::getConfig()
 
 void testScreenConfig::initTestCase()
 {
-    qputenv("KSCREEN_LOGGING", "false");
     qputenv("KSCREEN_BACKEND", "Fake");
 }
 
@@ -209,9 +209,9 @@ void testScreenConfig::configCanBeApplied()
     QVERIFY(!Config::canBeApplied(brokenConfig));
     primaryBroken->setCurrentModeId(currentPrimary->currentModeId());
     QVERIFY(!Config::canBeApplied(brokenConfig));
-    qDebug() << "brokenConfig.modes" << primaryBroken->mode(QStringLiteral("3"));
+    sonicDebug() << "brokenConfig.modes" << primaryBroken->mode(QStringLiteral("3"));
     primaryBroken->mode(QStringLiteral("3"))->setSize(QSize(1280, 800));
-    qDebug() << "brokenConfig.modes" << primaryBroken->mode(QStringLiteral("3"));
+    sonicDebug() << "brokenConfig.modes" << primaryBroken->mode(QStringLiteral("3"));
     QVERIFY(Config::canBeApplied(brokenConfig));
 
     KScreen::BackendManager::instance()->setBackendArgs({{QStringLiteral("TEST_DATA"), TEST_DATA "tooManyOutputs.json"}});

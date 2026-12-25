@@ -23,6 +23,7 @@ target_link_libraries(KSC_XRandR Qt::Core
                                  Qt::GuiPrivate # for QX11Info
                                  ${XCB_LIBRARIES}
                                  KF6::Screen
+                                 Sonic::Logging
 )
 
 install(TARGETS KSC_XRandR DESTINATION ${KDE_INSTALL_PLUGINDIR}/kf6/kscreen/)

@@ -8,10 +8,10 @@
 #include "configserializer_p.h"
 
 #include "config.h"
-#include "kscreen_debug.h"
 #include "mode.h"
 #include "output.h"
 #include "screen.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusArgument>
 #include <QFile>
@@ -176,7 +176,7 @@ QPoint ConfigSerializer::deserializePoint(const QDBusArgument &arg)
         } else if (key == QLatin1Char('y')) {
             y = value.toInt();
         } else {
-            qCWarning(KSCREEN) << "Invalid key in Point map: " << key;
+            sonicWarning() << "Invalid key in Point map: " << key;
             return QPoint();
         }
         arg.endMapEntry();
@@ -199,7 +199,7 @@ QSize ConfigSerializer::deserializeSize(const QDBusArgument &arg)
         } else if (key == QLatin1String("height")) {
             h = value.toInt();
         } else {
-            qCWarning(KSCREEN) << "Invalid key in size struct: " << key;
+            sonicWarning() << "Invalid key in size struct: " << key;
             return QSize();
         }
         arg.endMapEntry();
@@ -339,7 +339,7 @@ OutputPtr ConfigSerializer::deserializeOutput(const QDBusArgument &arg)
         } else if (key == "wcg"_L1) {
             output->setWcgEnabled(value.toBool());
         } else {
-            qCWarning(KSCREEN) << "Invalid key in Output map: " << key;
+            sonicWarning() << "Invalid key in Output map: " << key;
             return OutputPtr();
         }
         arg.endMapEntry();
@@ -374,7 +374,7 @@ ModePtr ConfigSerializer::deserializeMode(const QDBusArgument &arg)
         } else if (key == QLatin1String("refreshRate")) {
             mode->setRefreshRate(value.toFloat());
         } else {
-            qCWarning(KSCREEN) << "Invalid key in Mode map: " << key;
+            sonicWarning() << "Invalid key in Mode map: " << key;
             return ModePtr();
         }
         arg.endMapEntry();
@@ -404,7 +404,7 @@ ScreenPtr ConfigSerializer::deserializeScreen(const QDBusArgument &arg)
         } else if (key == QLatin1String("minSize")) {
             screen->setMinSize(deserializeSize(value.value<QDBusArgument>()));
         } else {
-            qCWarning(KSCREEN) << "Invalid key in Screen map:" << key;
+            sonicWarning() << "Invalid key in Screen map:" << key;
             return ScreenPtr();
         }
         arg.endMapEntry();

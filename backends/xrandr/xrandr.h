@@ -8,8 +8,8 @@
 
 #include "abstractbackend.h"
 
-#include <QLoggingCategory>
 #include <QSize>
+#include <Sonic/Logging/Log>
 
 #include <xcb/randr.h>
 #include <xcb/xcb.h>
@@ -65,5 +65,3 @@ private:
 
     QTimer *m_configChangeCompressor;
 };
-
-Q_DECLARE_LOGGING_CATEGORY(KSCREEN_XRANDR)

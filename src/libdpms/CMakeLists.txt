@@ -2,10 +2,11 @@
 # SPDX-FileCopyrightText: 2022 Aleix Pol Gonzalez <aleixpol@kde.org>
 
 add_library(KF6ScreenDpms SHARED)
-target_sources(KF6ScreenDpms PRIVATE dpms.cpp dpms.h abstractdpmshelper.cpp xcbdpmshelper.cpp)
+target_sources(KF6ScreenDpms PRIVATE dpms.cpp dpms.h abstractdpmshelper.cpp xcbdpmshelper.cpp sonic_logging_component.cpp)
 target_link_libraries(KF6ScreenDpms PUBLIC Qt::Gui
                                     PRIVATE XCB::XCB XCB::DPMS XCB::RANDR
                                             Qt::GuiPrivate
+                                            Sonic::Logging
 )
 
 set_target_properties(KF6ScreenDpms PROPERTIES
@@ -17,14 +18,6 @@ generate_export_header(KF6ScreenDpms BASE_NAME KScreenDpms)
 
 install(TARGETS KF6ScreenDpms EXPORT KF6ScreenTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 add_library(KF6::ScreenDpms ALIAS KF6ScreenDpms)
-
-ecm_qt_declare_logging_category(KF6ScreenDpms
-                                HEADER kscreendpms_debug.h
-                                IDENTIFIER KSCREEN_DPMS
-                                CATEGORY_NAME org.kde.kscreen.dpms
-				DESCRIPTION "kscreen dpms"
-				EXPORT KSCREEN
-)
 
 ecm_generate_headers(KScreenDpms_HEADERS
     HEADER_NAMES

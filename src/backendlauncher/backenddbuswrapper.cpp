@@ -7,7 +7,7 @@
 
 #include "backenddbuswrapper.h"
 #include "backendadaptor.h"
-#include "kscreen_backendLauncher_debug.h"
+#include <Sonic/Logging/Log>
 
 #include "abstractbackend.h"
 #include "config.h"
@@ -37,8 +37,8 @@ bool BackendDBusWrapper::init()
     QDBusConnection dbus = QDBusConnection::sessionBus();
     new BackendAdaptor(this);
     if (!dbus.registerObject(QStringLiteral("/backend"), this, QDBusConnection::ExportAdaptors)) {
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << "Failed to export backend to DBus: another launcher already running?";
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << dbus.lastError().message();
+        sonicWarning() << "Failed to export backend to DBus: another launcher already running?";
+        sonicWarning() << dbus.lastError().message();
         return false;
     }
 
@@ -50,7 +50,7 @@ QVariantMap BackendDBusWrapper::getConfig() const
     const KScreen::ConfigPtr config = mBackend->config();
     Q_ASSERT(!config.isNull());
     if (!config) {
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << "Backend provided an empty config!";
+        sonicWarning() << "Backend provided an empty config!";
         return QVariantMap();
     }
 
@@ -62,7 +62,7 @@ QVariantMap BackendDBusWrapper::getConfig() const
 QVariantMap BackendDBusWrapper::setConfig(const QVariantMap &configMap)
 {
     if (configMap.isEmpty()) {
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << "Received an empty config map";
+        sonicWarning() << "Received an empty config map";
         return QVariantMap();
     }
 
@@ -93,7 +93,7 @@ void BackendDBusWrapper::backendConfigChanged(const KScreen::ConfigPtr &config)
 {
     Q_ASSERT(!config.isNull());
     if (!config) {
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << "Backend provided an empty config!";
+        sonicWarning() << "Backend provided an empty config!";
         return;
     }
 

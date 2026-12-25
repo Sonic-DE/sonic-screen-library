@@ -10,7 +10,7 @@
 #include "backenddbuswrapper.h"
 #include "backendloaderadaptor.h"
 #include "backendmanager_p.h"
-#include "kscreen_backendLauncher_debug.h"
+#include <Sonic/Logging/Log>
 
 #include <QCoreApplication>
 #include <QDBusConnectionInterface>
@@ -25,7 +25,7 @@
 void pluginDeleter(QPluginLoader *p)
 {
     if (p) {
-        qCDebug(KSCREEN_BACKEND_LAUNCHER) << "Unloading" << p->fileName();
+        sonicDebug() << "Unloading" << p->fileName();
         p->unload();
         delete p;
     }
@@ -43,7 +43,7 @@ BackendLoader::~BackendLoader()
 {
     delete mBackend;
     pluginDeleter(mLoader);
-    qCDebug(KSCREEN_BACKEND_LAUNCHER) << "Backend loader destroyed";
+    sonicDebug() << "Backend loader destroyed";
 }
 
 bool BackendLoader::init()
@@ -51,8 +51,8 @@ bool BackendLoader::init()
     QDBusConnection dbus = QDBusConnection::sessionBus();
     new BackendLoaderAdaptor(this);
     if (!dbus.registerObject(QStringLiteral("/"), this, QDBusConnection::ExportAdaptors)) {
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << "Failed to export backend to DBus: another launcher already running?";
-        qCWarning(KSCREEN_BACKEND_LAUNCHER) << dbus.lastError().message();
+        sonicWarning() << "Failed to export backend to DBus: another launcher already running?";
+        sonicWarning() << dbus.lastError().message();
         return false;
     }
 

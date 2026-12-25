@@ -25,7 +25,7 @@
 
 using namespace KScreen;
 
-Q_LOGGING_CATEGORY(KSCREEN_FAKE, "kscreen.fake")
+SONIC_LOGGING_COMPONENT("org.sonicde.screen-library.fake")
 
 Fake::Fake()
     : KScreen::AbstractBackend()
@@ -53,7 +53,7 @@ void Fake::init(const QVariantMap &arguments)
         }
     }
 
-    qCDebug(KSCREEN_FAKE) << "Fake profile file:" << mConfigFile << "features" << mSupportedFeatures;
+    sonicDebug() << "Fake profile file:" << mConfigFile << "features" << mSupportedFeatures;
 }
 
 void Fake::delayedInit()
@@ -90,7 +90,7 @@ ConfigPtr Fake::config() const
 
 QFuture<SetConfigResult> Fake::setConfig(const ConfigPtr &config)
 {
-    qCDebug(KSCREEN_FAKE) << "set config" << config->outputs();
+    sonicDebug() << "set config" << config->outputs();
     mConfig = config->clone();
     Q_EMIT configChanged(mConfig);
     return QtFuture::makeReadyFuture<SetConfigResult>(SetConfigResult());
@@ -106,7 +106,7 @@ QByteArray Fake::edid(int outputId) const
     Q_UNUSED(outputId);
     QFile file(mConfigFile);
     if (!file.open(QIODevice::ReadOnly)) {
-        qWarning() << "Could not open" << mConfigFile << file.errorString();
+        sonicWarning() << "Could not open" << mConfigFile << file.errorString();
         return QByteArray();
     }
 
@@ -133,7 +133,7 @@ void Fake::setConnected(int outputId, bool connected)
     }
 
     output->setConnected(connected);
-    qCDebug(KSCREEN_FAKE) << "emitting configChanged in Fake";
+    sonicDebug() << "emitting configChanged in Fake";
     Q_EMIT configChanged(mConfig);
 }
 

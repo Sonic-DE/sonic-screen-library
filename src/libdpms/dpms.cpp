@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 #include "dpms.h"
-#include "kscreendpms_debug.h"
 #include "xcbdpmshelper_p.h"
+#include <Sonic/Logging/Log>
 
 #include <QGuiApplication>
 #include <QtGui/private/qtx11extras_p.h>
@@ -15,7 +15,7 @@ KScreen::Dpms::Dpms(QObject *parent)
     if (QX11Info::isPlatformX11()) {
         m_helper.reset(new XcbDpmsHelper);
     } else {
-        qCWarning(KSCREEN_DPMS) << "Platform is not Wayland or X11, this doesn't make sense. Platform name is" << QGuiApplication::platformName();
+        sonicWarning() << "Platform is not Wayland or X11, this doesn't make sense. Platform name is" << QGuiApplication::platformName();
         Q_ASSERT(false);
         return;
     }

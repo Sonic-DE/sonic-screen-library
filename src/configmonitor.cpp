@@ -10,8 +10,8 @@
 #include "backendmanager_p.h"
 #include "configserializer_p.h"
 #include "getconfigoperation.h"
-#include "kscreen_debug.h"
 #include "output.h"
+#include <Sonic/Logging/Log>
 
 #include <QDBusPendingCallWatcher>
 
@@ -81,7 +81,7 @@ void ConfigMonitor::Private::getConfigFinished(ConfigOperation *op)
 {
     Q_ASSERT(BackendManager::instance()->method() == BackendManager::OutOfProcess);
     if (op->hasError()) {
-        qCWarning(KSCREEN) << "Failed to retrieve current config: " << op->errorString();
+        sonicWarning() << "Failed to retrieve current config: " << op->errorString();
         return;
     }
 
@@ -94,7 +94,7 @@ void ConfigMonitor::Private::backendConfigChanged(const QVariantMap &configMap)
     Q_ASSERT(BackendManager::instance()->method() == BackendManager::OutOfProcess);
     ConfigPtr newConfig = ConfigSerializer::deserializeConfig(configMap);
     if (!newConfig) {
-        qCWarning(KSCREEN) << "Failed to deserialize config from DBus change notification";
+        sonicWarning() << "Failed to deserialize config from DBus change notification";
         return;
     }
 
@@ -111,7 +111,7 @@ void ConfigMonitor::Private::backendConfigChanged(const QVariantMap &configMap)
     }
 
     if (mPendingEDIDRequests.contains(newConfig)) {
-        qCDebug(KSCREEN) << "Requesting missing EDID for outputs" << mPendingEDIDRequests[newConfig];
+        sonicDebug() << "Requesting missing EDID for outputs" << mPendingEDIDRequests[newConfig];
     } else {
         updateConfigs(newConfig);
     }
@@ -132,7 +132,7 @@ void ConfigMonitor::Private::edidReady(QDBusPendingCallWatcher *watcher)
 
     const QDBusPendingReply<QByteArray> reply = *watcher;
     if (reply.isError()) {
-        qCWarning(KSCREEN) << "Error when retrieving EDID: " << reply.error().message();
+        sonicWarning() << "Error when retrieving EDID: " << reply.error().message();
     } else {
         const QByteArray edid = reply.argumentAt<0>();
         if (!edid.isEmpty()) {
@@ -227,7 +227,7 @@ void ConfigMonitor::connectInProcessBackend(KScreen::AbstractBackend *backend)
         if (config.isNull()) {
             return;
         }
-        qCDebug(KSCREEN) << "Backend change!" << config;
+        sonicDebug() << "Backend change!" << config;
         d->updateConfigs(config);
     });
 }

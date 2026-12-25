@@ -8,6 +8,7 @@ The building block SonicDE uses to detect your monitors and manage their resolut
 - Monitors can be scaled below 100%: the desktop is drawn larger and shrunk to fit each monitor, which Display settings uses for global scales under 100%.
 - Displays that don't report a refresh rate, such as some virtual ones, no longer show it as "nan".
 - Programs now learn when your screens are switched off and on, so the mobile shell's rotate button stops using the motion sensor while the screen is off, and `kscreen-doctor --dpms show` prints the screen state instead of waiting forever.
+- The monitor service and `kscreen-doctor` now keep their messages in SonicDE's usual log files; `kscreen-doctor` still shows its warnings in the terminal. The separate monitor setup log and its `KSCREEN_LOGGING` switch are gone, and `kscreen-doctor --log` writes its comment to the usual log.
 
 ## 6.8.2 (2026-11-10)
 

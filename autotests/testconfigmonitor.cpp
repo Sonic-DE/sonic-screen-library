@@ -8,6 +8,7 @@
 #include <QObject>
 #include <QSignalSpy>
 #include <QTest>
+#include <Sonic/Logging/Log>
 
 #include "../src/backendmanager_p.h"
 #include "../src/config.h"
@@ -31,7 +32,7 @@ public:
     {
         auto op = new KScreen::GetConfigOperation();
         if (!op->exec()) {
-            qWarning("Failed to retrieve backend: %s", qPrintable(op->errorString()));
+            sonicWarning().noquote() << QString::asprintf("Failed to retrieve backend: %s", qPrintable(op->errorString()));
             return KScreen::ConfigPtr();
         }
 
@@ -41,7 +42,6 @@ public:
 private Q_SLOTS:
     void initTestCase()
     {
-        qputenv("KSCREEN_LOGGING", "false");
         qputenv("KSCREEN_BACKEND", "Fake");
         // This particular test is only useful for out of process operation, so enforce that
         qputenv("KSCREEN_BACKEND_INPROCESS", "0");

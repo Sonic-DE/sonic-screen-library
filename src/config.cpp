@@ -8,8 +8,8 @@
 #include "config.h"
 
 #include "backendmanager_p.h"
-#include "kscreen_debug.h"
 #include "mode.h"
+#include <Sonic/Logging/Log>
 
 #include <QCryptographicHash>
 #include <QDebug>
@@ -85,12 +85,12 @@ bool Config::canBeApplied(const ConfigPtr &config)
 bool Config::canBeApplied(const ConfigPtr &config, ValidityFlags flags)
 {
     if (!config) {
-        qCDebug(KSCREEN) << "canBeApplied: Config not available, returning false";
+        sonicDebug() << "canBeApplied: Config not available, returning false";
         return false;
     }
     ConfigPtr currentConfig = BackendManager::instance()->config();
     if (!currentConfig) {
-        qCDebug(KSCREEN) << "canBeApplied: Current config not available, returning false";
+        sonicDebug() << "canBeApplied: Current config not available, returning false";
         return false;
     }
 
@@ -108,22 +108,22 @@ bool Config::canBeApplied(const ConfigPtr &config, ValidityFlags flags)
         currentOutput = currentConfig->output(output->id());
         // If there is no such output
         if (!currentOutput) {
-            qCDebug(KSCREEN) << "canBeApplied: The output:" << output->id() << "does not exists";
+            sonicDebug() << "canBeApplied: The output:" << output->id() << "does not exists";
             return false;
         }
         // If the output is not connected
         if (!currentOutput->isConnected()) {
-            qCDebug(KSCREEN) << "canBeApplied: The output:" << output->id() << "is not connected";
+            sonicDebug() << "canBeApplied: The output:" << output->id() << "is not connected";
             return false;
         }
         // if there is no currentMode
         if (output->currentModeId().isEmpty()) {
-            qCDebug(KSCREEN) << "canBeApplied: The output:" << output->id() << "has no currentModeId";
+            sonicDebug() << "canBeApplied: The output:" << output->id() << "has no currentModeId";
             return false;
         }
         // If the mode is not found in the current output
         if (!currentOutput->mode(output->currentModeId())) {
-            qCDebug(KSCREEN) << "canBeApplied: The output:" << output->id() << "has no mode:" << output->currentModeId();
+            sonicDebug() << "canBeApplied: The output:" << output->id() << "has no mode:" << output->currentModeId();
             return false;
         }
 
@@ -156,22 +156,22 @@ bool Config::canBeApplied(const ConfigPtr &config, ValidityFlags flags)
     }
 
     if (flags & ValidityFlag::RequireAtLeastOneEnabledScreen && enabledOutputsCount == 0) {
-        qCDebug(KSCREEN) << "canBeAppled: There are no enabled screens, at least one required";
+        sonicDebug() << "canBeAppled: There are no enabled screens, at least one required";
         return false;
     }
 
     const int maxEnabledOutputsCount = config->screen()->maxActiveOutputsCount();
     if (enabledOutputsCount > maxEnabledOutputsCount) {
-        qCDebug(KSCREEN).nospace() << "canBeApplied: Too many active screens. Requested: " << enabledOutputsCount << ", Max: " << maxEnabledOutputsCount;
+        sonicDebug().nospace() << "canBeApplied: Too many active screens. Requested: " << enabledOutputsCount << ", Max: " << maxEnabledOutputsCount;
         return false;
     }
 
     if (rect.width() > config->screen()->maxSize().width()) {
-        qCDebug(KSCREEN).nospace() << "canBeApplied: The configuration is too wide: " << rect.width() << ", Max: " << config->screen()->maxSize().width();
+        sonicDebug().nospace() << "canBeApplied: The configuration is too wide: " << rect.width() << ", Max: " << config->screen()->maxSize().width();
         return false;
     }
     if (rect.height() > config->screen()->maxSize().height()) {
-        qCDebug(KSCREEN).nospace() << "canBeApplied: The configuration is too high: " << rect.height() << ", Max: " << config->screen()->maxSize().height();
+        sonicDebug().nospace() << "canBeApplied: The configuration is too high: " << rect.height() << ", Max: " << config->screen()->maxSize().height();
         return false;
     }
 
@@ -315,7 +315,7 @@ void Config::setOutputs(const OutputList &outputs)
 void Config::setOutputPriority(const OutputPtr &output, uint32_t priority)
 {
     if (!d->outputs.contains(output->id()) || d->outputs[output->id()] != output) {
-        qCDebug(KSCREEN) << "The output" << output << "does not belong to this config";
+        sonicDebug() << "The output" << output << "does not belong to this config";
         return;
     }
     if (output->priority() == priority) {
@@ -332,7 +332,7 @@ void Config::setOutputPriorities(QMap<OutputPtr, uint32_t> &priorities)
         const uint32_t priority = it.value();
 
         if (!d->outputs.contains(output->id()) || d->outputs[output->id()] != output) {
-            qCDebug(KSCREEN) << "The output" << output << "does not belong to this config";
+            sonicDebug() << "The output" << output << "does not belong to this config";
             return;
         }
         output->setPriority(priority);
@@ -366,7 +366,7 @@ void Config::adjustPriorities(std::optional<OutputPtr> keep)
         }
     }
     if (keep.has_value() && !found) {
-        qCDebug(KSCREEN) << "The output to keep" << keep.value() << "is not in the list of outputs" << d->outputs;
+        sonicDebug() << "The output to keep" << keep.value() << "is not in the list of outputs" << d->outputs;
         keep.reset();
     }
 
